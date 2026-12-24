@@ -1,4 +1,6 @@
 mod bench;
+mod bom;
+mod drawing;
 mod inspector;
 mod mesh;
 mod plots;
@@ -6,12 +8,16 @@ mod scene;
 mod style;
 mod ui;
 use bench::*;
-use bevy::{
-    prelude::*,
-    render::view::screenshot::{Screenshot, save_to_disk},
-};
+use bevy::prelude::*;
+#[cfg(not(target_arch = "wasm32"))]
+use bevy::render::view::screenshot::{Screenshot, save_to_disk};
+#[cfg(target_arch = "wasm32")]
+mod web;
 use bevy_egui::{EguiPlugin, EguiPrimaryContextPass};
-fn main() {
+#[cfg(target_arch = "wasm32")]
+use web::{ProjectDialog, file_dialog};
+#[cfg(not(target_arch = "wasm32"))]
+fn startup() -> (Bench, Window) {
     let mut state = Bench::default();
     if let Some(path) = std::env::args_os().nth(1) {
         state.open_path(path.into());
@@ -21,11 +27,39 @@ fn main() {
         .and_then(|s| {
             let (x, y) = s.split_once('x')?;
             Some((
-                x.parse::<u32>().ok()?.clamp(920, 4096),
+                x.parse::<u32>().ok()?.clamp(480, 4096),
                 y.parse::<u32>().ok()?.clamp(660, 2304),
             ))
         })
         .unwrap_or((1360, 852));
+    (
+        state,
+        Window {
+            resolution: size.into(),
+            resize_constraints: bevy::window::WindowResizeConstraints {
+                min_width: 480.,
+                min_height: 660.,
+                ..default()
+            },
+            ..default()
+        },
+    )
+}
+
+#[cfg(target_arch = "wasm32")]
+fn startup() -> (Bench, Window) {
+    (
+        Bench::default(),
+        Window {
+            canvas: Some("#steps".into()),
+            fit_canvas_to_parent: true,
+            ..default()
+        },
+    )
+}
+
+fn main() {
+    let (state, window) = startup();
     App::new()
         .insert_resource(state)
         .insert_non_send(ProjectDialog::default())
@@ -33,13 +67,7 @@ fn main() {
             close_when_requested: false,
             primary_window: Some(Window {
                 title: "steps    /    QDD Studio".into(),
-                resolution: size.into(),
-                resize_constraints: bevy::window::WindowResizeConstraints {
-                    min_width: 920.,
-                    min_height: 660.,
-                    ..default()
-                },
-                ..default()
+                ..window
             }),
             ..default()
         }))
@@ -54,8 +82,12 @@ fn main() {
                 scene::pick,
                 scene::regenerate,
                 scene::sync,
+                scene::section_meshes,
                 scene::camera,
+                #[cfg(not(target_arch = "wasm32"))]
                 capture,
+                #[cfg(target_arch = "wasm32")]
+                web::sync_page,
             )
                 .chain(),
         )
@@ -74,9 +106,10 @@ fn close_project(
         exit.write(AppExit::Success);
     }
 }
+#[cfg(not(target_arch = "wasm32"))]
 fn capture(mut cmds: Commands, keys: Res<ButtonInput<KeyCode>>, b: Res<Bench>) {
     if keys.just_pressed(KeyCode::F8)
-        || (b.frames == 25 && std::env::var_os("STEPS_CAPTURE").is_some())
+        || (b.frames == 60 && std::env::var_os("STEPS_CAPTURE").is_some())
     {
         let name = std::env::var_os("STEPS_CAPTURE")
             .map(std::path::PathBuf::from)

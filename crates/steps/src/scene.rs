@@ -25,10 +25,22 @@ pub struct Body {
     surface: Surface,
     layer: i8,
 }
+/// Display-only witness mark on the first pole, never a manufactured part.
+#[derive(Component)]
+pub struct PoleIndex;
+
+// Keep the source handle on Body so changing the plane never clips a previous cut.
+#[derive(Component, Default)]
+pub struct Section {
+    plane: Option<(Vec3, f32)>,
+    empty: bool,
+    cut_color: [f32; 4],
+}
+
 pub fn studio(mut cmds: Commands) {
-    cmds.insert_resource(ClearColor(Color::srgb_u8(219, 220, 216)));
+    cmds.insert_resource(ClearColor(Color::srgb_u8(25, 33, 43)));
     cmds.insert_resource(GlobalAmbientLight {
-        brightness: 445.,
+        brightness: 335.,
         color: Color::srgb(0.98, 0.99, 1.),
         ..default()
     });
@@ -45,6 +57,7 @@ pub fn studio(mut cmds: Commands) {
         Tonemapping::Linear,
         Msaa::Off,
         bevy::anti_alias::fxaa::Fxaa::default(),
+        #[cfg(not(target_arch = "wasm32"))] // SSAO requires compute shaders.
         bevy::pbr::ScreenSpaceAmbientOcclusion {
             radius: 0.011,
             constant_object_thickness: 0.003,
@@ -53,11 +66,29 @@ pub fn studio(mut cmds: Commands) {
         Transform::from_xyz(0.2, 0.16, 0.32).looking_at(Vec3::ZERO, Vec3::Y),
     ));
     for (k, dir, intensity, rgb) in [
-        (0, Vec3::new(-2.2, 3.2, 3.7), 3100., [1., 0.97, 0.91]),
-        (1, Vec3::new(3., 1.7, 0.8), 1550., [0.84, 0.91, 1.]),
+        (0, Vec3::new(-2.2, 3.2, 3.7), 2650., [1., 0.97, 0.91]),
+        (1, Vec3::new(3., 1.7, 0.8), 1230., [0.84, 0.91, 1.]),
         (2, Vec3::new(1., 2., -3.), 3850., [1., 1., 1.]),
-        (3, Vec3::new(-0.8, -3., -1.2), 950., [1., 0.93, 0.87]),
+        (3, Vec3::new(-0.8, -3., -1.2), 630., [1., 0.93, 0.87]),
     ] {
+        // WebGL 2 supports a single directional light. Match the fill lights'
+        // illuminance at the center of the assembly with distant point sources.
+        #[cfg(target_arch = "wasm32")]
+        if k != 0 {
+            let distance = 0.65;
+            cmds.spawn((
+                PointLight {
+                    color: Color::srgb(rgb[0], rgb[1], rgb[2]),
+                    intensity: intensity * 4.0 * std::f32::consts::PI * distance * distance,
+                    range: 2.,
+                    radius: 0.02,
+                    shadow_maps_enabled: false,
+                    ..default()
+                },
+                Transform::from_translation(dir.normalize() * distance),
+            ));
+            continue;
+        }
         let cascades: bevy::light::CascadeShadowConfig = CascadeShadowConfigBuilder {
             num_cascades: 1,
             minimum_distance: 0.005,
@@ -108,26 +139,28 @@ pub fn pick(
         }
     }
 }
-pub fn sync(
-    b: Res<Bench>,
-    mut bodies: Query<(
-        &Body,
-        &mut Transform,
-        &mut Visibility,
-        &mut MeshMaterial3d<StandardMaterial>,
-    )>,
-) {
+type MovingBody<'a> = (
+    &'a Body,
+    &'a mut Transform,
+    &'a mut Visibility,
+    &'a mut MeshMaterial3d<StandardMaterial>,
+    Has<PoleIndex>,
+);
+pub fn sync(b: Res<Bench>, mut bodies: Query<MovingBody>) {
     let d = b.p.design;
     let g = &b.a.gear;
-    for (body, mut tr, mut v, mut mat) in &mut bodies {
-        let show = if let Some(iso) = b.isolated {
+    for (body, mut tr, mut v, mut mat, index) in &mut bodies {
+        let show = if index && (b.view != View::Cutaway || b.isolated.is_some()) {
+            false
+        } else if let Some(iso) = b.isolated {
             iso == body.g
         } else {
             !b.hidden.contains(&body.g)
                 && match b.view {
+                    View::Plan => false,
                     View::Internal => body.layer < 3,
                     View::Motor => body.layer <= 0,
-                    View::Exploded | View::Assembled => true,
+                    View::Exploded | View::Assembled | View::Cutaway => true,
                 }
         };
         let visible = if show {
@@ -173,7 +206,7 @@ pub fn sync(
         };
         let q = Quat::from_rotation_z(theta.rem_euclid(TAU) as f32);
         let off = if b.view == View::Exploded {
-            b.separation * body.offset
+            b.separation * MAX_SPREAD * body.offset
         } else {
             0.
         };
@@ -183,8 +216,62 @@ pub fn sync(
             rotation: q * body.rest.rotation,
             ..body.rest
         };
+        // Only omit hardware attached to the removed housing. The magnets
+        // stay on the moving shaft, including on the exposed side of the bell.
+        if b.view == View::Cutaway
+            && b.isolated.is_none()
+            && body.g == Group::Fixing
+            && body.layer > 0
+            && new.translation.x > section_x(&b)
+        {
+            *v = Visibility::Hidden;
+        }
         if *tr != new {
             *tr = new
+        }
+    }
+}
+pub const MAX_SPREAD: f32 = 1.8;
+
+fn section_x(b: &Bench) -> f32 {
+    (0.5 - b.cut_depth) * b.a.diameter as f32 * 0.001
+}
+
+/// The cut stays attached to the housing while the shaft and carrier turn.
+/// Mesh3d is shared by the renderer, the shadow pass and the picking system.
+pub fn section_meshes(
+    b: Res<Bench>,
+    mut assets: ResMut<Assets<Mesh>>,
+    mut query: Query<(
+        &Body,
+        &Transform,
+        &mut Mesh3d,
+        &mut Section,
+        &mut Visibility,
+    )>,
+) {
+    for (body, tr, mut mesh, mut section, mut visibility) in &mut query {
+        let plane = (b.view == View::Cutaway && b.isolated.is_none()).then(|| {
+            (
+                tr.rotation.inverse() * Vec3::X,
+                section_x(&b) - tr.translation.x,
+            )
+        });
+        if section.plane != plane {
+            section.empty = false;
+            mesh.0 = body.surface.mesh.clone();
+            if let Some((normal, distance)) = plane {
+                let source = assets.get(&body.surface.mesh).expect("generated solid");
+                let clipped = section::clip(source, normal, distance, section.cut_color);
+                section.empty = clipped.count_vertices() == 0;
+                if !section.empty {
+                    mesh.0 = assets.add(clipped);
+                }
+            }
+            section.plane = plane;
+        }
+        if section.empty {
+            *visibility = Visibility::Hidden;
         }
     }
 }
@@ -211,7 +298,7 @@ fn angles(n: u32) -> impl Iterator<Item = f64> {
     (0..n).map(move |i| TAU * i as f64 / n as f64)
 }
 const AL: u32 = 0xb8bcc0;
-const IRON: u32 = 0x737779;
+const IRON: u32 = 0x60646b;
 const GUN: u32 = 0x373b40;
 const DARK: u32 = 0x24272a;
 const ORANGE: u32 = 0xff5825;
@@ -234,32 +321,45 @@ impl Build<'_, '_, '_> {
             self.mats,
         )
     }
-    fn mount(&mut self, s: &Surface, g: Group, j: Joint, mut rest: Transform) {
+    fn mount(&mut self, s: &Surface, g: Group, j: Joint, mut rest: Transform) -> Entity {
         rest.translation.z -= self.center as f32 * 0.001;
-        self.cmds.spawn((
-            Name::new(format!("{g:?} / {j:?}")),
-            Mesh3d(s.mesh.clone()),
-            MeshMaterial3d(s.basic.clone()),
-            rest,
-            Body {
-                g,
-                j,
+        self.cmds
+            .spawn((
+                Name::new(format!("{g:?} / {j:?}")),
+                Mesh3d(s.mesh.clone()),
+                MeshMaterial3d(s.basic.clone()),
                 rest,
-                offset: self.offset,
-                surface: s.clone(),
-                layer: self.layer,
-            },
-        ));
+                Body {
+                    g,
+                    j,
+                    rest,
+                    offset: self.offset,
+                    surface: s.clone(),
+                    layer: self.layer,
+                },
+            ))
+            .id()
     }
     fn stock(&mut self, id: &str, g: Group, j: Joint, tr: Transform) {
         let stock = self.stock;
         for s in &stock.0[id] {
-            self.mount(s, g, j, tr)
+            self.mount(s, g, j, tr);
         }
     }
     fn add(&mut self, g: Group, j: Joint, s: Solid, color: u32, tr: Transform) {
         let m = self.finish(s, color);
-        self.mount(&m, g, j, tr)
+        self.mount(&m, g, j, tr);
+    }
+    fn sectioned(&mut self, g: Group, j: Joint, s: Solid, color: u32, tr: Transform) {
+        let m = self.finish(s, color);
+        let id = self.mount(&m, g, j, tr);
+        // Keep the factory coating on the outside and show bright stock at the cut.
+        let base = self.mats.get(&m.basic).unwrap().base_color.to_linear();
+        let gain = |channel: f32| 0.69 / channel.max(0.012);
+        self.cmds.entity(id).insert(Section {
+            cut_color: [gain(base.red), gain(base.green), gain(base.blue), 1.],
+            ..default()
+        });
     }
     fn make(&mut self, p: &Project, a: &Assembly) {
         use Group::*;
@@ -340,14 +440,14 @@ impl Build<'_, '_, '_> {
             h.push(circle(8.));
             h
         };
-        self.add(
+        self.sectioned(
             Housing,
             Joint::Fixed,
             plate(circle(r), capholes(), 3.),
             GUN,
             z(a.back - 1.5),
         );
-        self.add(
+        self.sectioned(
             Housing,
             Joint::Fixed,
             ring(8., m.root - m.yoke, l + 2. * m.lead + 3., 0.3),
@@ -356,7 +456,7 @@ impl Build<'_, '_, '_> {
         );
         self.plane(1, -73.);
         let body_h = a.gear_z - a.back;
-        self.add(
+        self.sectioned(
             Housing,
             Joint::Fixed,
             ring(ir, r - 3., body_h - 6., 0.4),
@@ -365,7 +465,7 @@ impl Build<'_, '_, '_> {
         );
         let mut land_holes = pattern(6, bolt, 1.25, PI / 6.);
         land_holes.push(circle(ir));
-        self.add(
+        self.sectioned(
             Housing,
             Joint::Fixed,
             plate(circle(r), land_holes, 6.),
@@ -376,7 +476,7 @@ impl Build<'_, '_, '_> {
             .into_iter()
             .enumerate()
         {
-            self.add(
+            self.sectioned(
                 Housing,
                 Joint::Fixed,
                 ring(r - 3.2, r - 2.985, 0.42, 0.035),
@@ -436,7 +536,7 @@ impl Build<'_, '_, '_> {
         }
         self.plane(0, 1.);
         let ro = m.rotor_od * 0.5;
-        self.add(
+        self.sectioned(
             Rotor,
             Joint::Shaft,
             ring(ro - 2.25, ro, l + 2. * m.lead + 1., 0.24),
@@ -457,10 +557,17 @@ impl Build<'_, '_, '_> {
                 self.stock("m10", Magnet, Joint::Shaft, polar(r, t, a.stack_z + l - 5.))
             }
         }
+        // A single dot makes shaft motion legible even when the camera samples
+        // almost exactly one pole pitch per frame. Keep it on the first tile.
+        let mark = self.finish(plate(at(1.25, 0., 0., 32), vec![], 0.02), 0x17202a);
+        let tr = pos(d.radius + d.gap + 2.025, 0., a.stack_z + 4., 0.)
+            .with_rotation(Quat::from_rotation_y(std::f32::consts::FRAC_PI_2));
+        let index = self.mount(&mark, Magnet, Joint::Shaft, tr);
+        self.cmds.entity(index).insert(PoleIndex);
         self.plane(1, 9.);
         let mut holes = pattern(12, ro * 0.68, ro * 0.142, 0.);
         holes.push(circle(4.));
-        self.add(
+        self.sectioned(
             Rotor,
             Joint::Shaft,
             plate(circle(ro), holes, 2.5),
@@ -471,7 +578,7 @@ impl Build<'_, '_, '_> {
         let collar = a.cover_z - a.gear_z;
         let mut land = pattern(6, bolt, 1.25, PI / 6.);
         land.push(circle(g.outer / 2.));
-        self.add(
+        self.sectioned(
             Housing,
             Joint::Fixed,
             plate(circle(r), land, collar),
@@ -501,7 +608,7 @@ impl Build<'_, '_, '_> {
                 } else {
                     0.
                 };
-                self.add(
+                self.sectioned(
                     Ring,
                     Joint::Fixed,
                     plate(
@@ -534,7 +641,7 @@ impl Build<'_, '_, '_> {
                             Stage,
                             Joint::Planet(i),
                             z(gz + g.width * 0.5 + 0.012),
-                        )
+                        );
                     }
                     self.stock(
                         "608",
@@ -564,7 +671,7 @@ impl Build<'_, '_, '_> {
                 self.stock("6002", Bearing, Joint::Eccentric, z(gz));
                 // Remove the axial retainer with the cover to reveal the full lobe contour.
                 self.plane(3, 43.);
-                self.add(
+                self.sectioned(
                     Ring,
                     Joint::Fixed,
                     plate(
@@ -603,14 +710,14 @@ impl Build<'_, '_, '_> {
             PI / g.count as f64,
         ));
         h.push(circle(5.));
-        self.add(
+        self.sectioned(
             Carrier,
             Joint::Output,
             plate(circle(g.output_pitch + 5.), h, 4.),
             AL,
             z(a.carrier_z + 2.),
         );
-        self.add(
+        self.sectioned(
             Carrier,
             Joint::Output,
             ring(5., d.bore() / 2., a.depth - a.carrier_z - 6.4, 0.25),
@@ -630,7 +737,7 @@ impl Build<'_, '_, '_> {
         self.plane(3, 84.);
         let mut holes = pattern(6, bolt, 1.65, PI / 6.);
         holes.push(circle(d.bore() / 2. + 6.));
-        self.add(
+        self.sectioned(
             Housing,
             Joint::Fixed,
             plate(circle(r), holes, 4.),
@@ -639,7 +746,7 @@ impl Build<'_, '_, '_> {
         );
         let mut pockets = pattern(6, bolt, 2.85, PI / 6.);
         pockets.push(circle(d.bore() / 2. + 6.));
-        self.add(
+        self.sectioned(
             Housing,
             Joint::Fixed,
             plate(circle(r), pockets, 3.),
@@ -647,7 +754,7 @@ impl Build<'_, '_, '_> {
             z(a.cover_z + 5.5),
         );
         for (r0, col) in [(r - 7., IRON), (d.bore() / 2. + 7.4, DARK), (r - 8., DARK)] {
-            self.add(
+            self.sectioned(
                 Housing,
                 Joint::Fixed,
                 ring(r0, r0 + 0.42, 0.14, 0.04),
@@ -726,4 +833,83 @@ pub fn regenerate(
         offset: 0.,
     }
     .make(&b.p, &b.a)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn cutaway_keeps_the_magnet_array_on_the_shaft() {
+        let mut app = App::new();
+        // Match the Mesh3d requirement installed by Bevy's VisibilityPlugin
+        // without creating a window or render device in the test.
+        app.register_required_components::<Mesh3d, Visibility>()
+            .init_resource::<Assets<Mesh>>()
+            .init_resource::<Assets<StandardMaterial>>()
+            .init_resource::<Bench>()
+            .add_systems(Startup, load_stock)
+            .add_systems(Update, (regenerate, sync, section_meshes).chain());
+        for (family, stack) in [(Family::Planetary, 20), (Family::Cycloidal, 30)] {
+            {
+                let mut b = app.world_mut().resource_mut::<Bench>();
+                b.change_view(View::Cutaway);
+                b.p.design.family = family;
+                b.p.design.stack = stack;
+                b.update_metrics();
+                b.run = steps_core::Model::new(&b.a, &b.p.design, &b.p.conditions).run(
+                    b.p.spec,
+                    0.1,
+                    &Default::default(),
+                );
+                b.segment = steps_core::Segment::Motion;
+            }
+            for (depth, head) in [(0.1, 0.), (0.44, 0.31), (0.9, 0.76)] {
+                let mut b = app.world_mut().resource_mut::<Bench>();
+                b.cut_depth = depth;
+                b.seek(head);
+                let q = Quat::from_rotation_z(b.angle.rem_euclid(TAU) as f32);
+                if head > 0. {
+                    assert!(b.angle > 0.);
+                }
+                let count = b.p.design.poles * stack.div_ceil(20);
+                app.update();
+                let world = app.world_mut();
+                let mut blocks = 0;
+                let mut markers = 0;
+                for (body, tr, vis, index) in world
+                    .query::<(&Body, &Transform, &Visibility, Has<PoleIndex>)>()
+                    .iter(world)
+                {
+                    if body.g == Group::Magnet {
+                        assert_eq!(*vis, Visibility::Visible);
+                        assert!((tr.translation - q * body.rest.translation).length() < 1e-6);
+                        assert!(tr.rotation.abs_diff_eq(q * body.rest.rotation, 1e-5));
+                        if index {
+                            markers += 1;
+                        } else {
+                            blocks += 1;
+                        }
+                    } else if body.g == Group::Stator {
+                        assert!(tr.translation.abs_diff_eq(body.rest.translation, 1e-6));
+                        assert!(tr.rotation.abs_diff_eq(body.rest.rotation, 1e-5));
+                    }
+                }
+                assert_eq!(blocks, count);
+                assert_eq!(markers, 1);
+            }
+            app.world_mut()
+                .resource_mut::<Bench>()
+                .hidden
+                .push(Group::Magnet);
+            app.update();
+            let world = app.world_mut();
+            assert!(
+                world
+                    .query::<(&Body, &Visibility)>()
+                    .iter(world)
+                    .all(|(body, v)| body.g != Group::Magnet || *v == Visibility::Hidden)
+            );
+        }
+    }
 }

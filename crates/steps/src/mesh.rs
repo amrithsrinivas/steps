@@ -1,4 +1,5 @@
 //! Solid display meshes. Shop dimensions enter in mm and leave in meters.
+pub mod section;
 use bevy::{
     asset::RenderAssetUsages, mesh::Indices, prelude::*, render::render_resource::PrimitiveTopology,
 };
@@ -213,8 +214,8 @@ impl Surface {
         mats: &mut Assets<StandardMaterial>,
     ) -> Self {
         let basic = mats.add(mat.clone());
-        mat.base_color = mat.base_color.mix(&Color::srgb(1., 0.33, 0.075), 0.63);
-        mat.emissive = LinearRgba::rgb(0.22, 0.045, 0.006);
+        mat.base_color = mat.base_color.mix(&Color::srgb(0.12, 0.41, 0.86), 0.63);
+        mat.emissive = LinearRgba::rgb(0.008, 0.046, 0.18);
         Self {
             mesh: meshes.add(mesh),
             basic,

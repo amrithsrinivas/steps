@@ -1,5 +1,6 @@
 use super::*;
 use serde::{Deserialize, Serialize};
+#[cfg(not(target_arch = "wasm32"))]
 use std::{
     fs,
     io::{self, Write},
@@ -445,19 +446,34 @@ impl Project {
         }
         Ok(())
     }
-    pub fn load(path: &Path) -> Result<Self, String> {
-        if fs::metadata(path).map_err(|e| e.to_string())?.len() > 4 * 1024 * 1024 {
+    pub const MAX_BYTES: usize = 4 * 1024 * 1024;
+    pub fn check_size(bytes: u64) -> Result<(), String> {
+        if bytes > Self::MAX_BYTES as u64 {
             return Err("Project exceeds the supported 4 MiB size.".into());
         }
-        let data = fs::read(path).map_err(|e| e.to_string())?;
+        Ok(())
+    }
+    pub fn decode(data: &[u8]) -> Result<Self, String> {
+        Self::check_size(data.len() as u64)?;
         let p: Self =
-            serde_json::from_slice(&data).map_err(|e| format!("Cannot open project · {e}"))?;
+            serde_json::from_slice(data).map_err(|e| format!("Cannot open project · {e}"))?;
         p.validate()?;
         Ok(p)
     }
-    pub fn save(&self, path: &Path) -> Result<(), String> {
+    pub fn encode(&self) -> Result<Vec<u8>, String> {
         self.validate()?;
         let data = serde_json::to_vec_pretty(self).map_err(|e| e.to_string())?;
+        Self::check_size(data.len() as u64)?;
+        Ok(data)
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn load(path: &Path) -> Result<Self, String> {
+        Self::check_size(fs::metadata(path).map_err(|e| e.to_string())?.len())?;
+        Self::decode(&fs::read(path).map_err(|e| e.to_string())?)
+    }
+    #[cfg(not(target_arch = "wasm32"))]
+    pub fn save(&self, path: &Path) -> Result<(), String> {
+        let data = self.encode()?;
         let tmp = path.with_extension(format!("{}.tmp", std::process::id()));
         let mut f = fs::File::create_new(&tmp).map_err(|e| e.to_string())?;
         let result = (|| -> io::Result<()> {

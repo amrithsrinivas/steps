@@ -1,0 +1,7 @@
+# steps motor icon
+
+The built-in Image Gen tool simplified the original red-wound stator into [the matte motor icon](motor.png). The packaged Mac application uses this illustration in Finder and the Dock. The 32-point header logo uses the full-size artwork. It creates a pixel-aligned texture for each display scale using Lanczos filtering, then reuses it. The Mac packaging script creates StepsMatte.icns from the same artwork and updates the bundle's modification date so macOS can refresh its cached icon.
+
+## Final prompt
+
+> Redesign this motor stator app icon as a simpler, elegant matte illustration that reads clearly at 32 pixels. Retain the same six bright red coil bundles, rounded friendly shapes and circular open center. Straight-on, optically centered, exact sixfold symmetry. Use clean graphic shapes with a little depth like cut paper: three broad smooth rounded bands per winding with subtle darker red seams. Warm matte vermilion red windings, a single smooth matte light pebble-gray rim, light gray tooth tips and deep charcoal blue-gray recesses. Use very limited, softly stepped shadows for dimension. Remove glints, reflections, chrome, shiny spots, glossy gradients, painterly streaks, texture, tiny bevels, notches and the loose wire tail. No external shadows. Make the center hole a little bigger, edges crisp, silhouette bold and charming. Preserve an entirely transparent background including the round central hole. One isolated circular stator occupying 92 percent of a square canvas, no text, no face, no background tile.

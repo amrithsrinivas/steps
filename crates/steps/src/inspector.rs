@@ -3,7 +3,111 @@ use Keycap::*;
 use bevy_egui::egui::*;
 use steps_core::*;
 
+fn recommendations(ui: &mut Ui, b: &mut Bench, r: &SearchResult) {
+    ui.spacing_mut().item_spacing.y = 3.;
+    let s = b.p.spec;
+    section(ui, &format!("{} N·m at {} rpm", s.continuous, s.speed));
+    let mut pick = None;
+    let p = palette(ui);
+    for family in [Family::Planetary, Family::Cycloidal] {
+        let Some((i, x)) = r
+            .choices
+            .iter()
+            .enumerate()
+            .find(|(_, x)| x.design.family == family)
+        else {
+            hint(
+                ui,
+                format!("{} · No candidate within search limits", family.name()),
+            );
+            continue;
+        };
+        let active = b.p.design == x.design;
+        let key = row(ui, 30.);
+        let resp = cap(
+            ui,
+            family.name(),
+            key,
+            "",
+            if active { Normal } else { Quiet },
+        );
+        component_icon(ui, key.left_center() + vec2(15., 0.), Group::Ring);
+        left(
+            ui,
+            key.left() + 31.,
+            key.center().y,
+            family.name(),
+            if active { bold(13.5) } else { font(13.5) },
+            p.ink,
+        );
+        if active {
+            let pos = key.right_center() - vec2(14., 0.);
+            ui.painter().add(Shape::line(
+                vec![pos - vec2(5., 0.), pos + vec2(-2., 3.), pos + vec2(5., -4.)],
+                Stroke::new(1.5, p.ink),
+            ));
+        }
+        if resp.clicked() {
+            pick = Some(i)
+        }
+        value(ui, "Cont. limit", format!("{:.2} N·m", x.eval.capacity));
+        value(
+            ui,
+            "Efficiency",
+            format!("{:.1}%", x.eval.efficiency * 100.),
+        );
+        value(
+            ui,
+            "Est. cost",
+            x.cost_range
+                .map(|(lo, hi)| format!("$ {lo:.0}–{hi:.0}"))
+                .unwrap_or("Partial".into()),
+        );
+        if x.eval.passes() {
+            ui.label(RichText::new("Meets targets").color(p.good));
+        } else {
+            warn(ui, x.eval.reasons())
+        }
+        ui.separator();
+    }
+    if let Some(i) = pick {
+        b.select_candidate(i)
+    }
+    let actions = row(ui, 31.);
+    let width = (actions.width() - 6.) / 2.;
+    if cap(
+        ui,
+        "all-results",
+        rect(actions.left(), actions.top(), width, 31.),
+        "All candidates",
+        Normal,
+    )
+    .clicked()
+    {
+        b.alternatives = true
+    }
+    if cap(
+        ui,
+        "back-targets",
+        rect(actions.left() + width + 6., actions.top(), width, 31.),
+        "Design targets",
+        Normal,
+    )
+    .clicked()
+    {
+        b.comparing = false
+    }
+}
+
 fn comparisons(ui: &mut Ui, b: &mut Bench, r: SearchResult) {
+    if !b.alternatives {
+        recommendations(ui, b, &r);
+        return;
+    }
+    if button(ui, "Compare reducers", Normal) {
+        b.alternatives = false;
+        return;
+    }
     let d = b.p.design;
     let ok = r.choices.iter().any(|x| x.eval.passes());
     let s = b.p.spec;
@@ -119,92 +223,93 @@ pub fn spec(ui: &mut Ui, b: &mut Bench) {
         comparisons(ui, b, r);
         return;
     }
+    if b.advanced {
+        section(ui, "Design locks");
+        locks(ui, &mut b.p.locks);
+        ui.separator();
+        advanced(ui, b);
+        return;
+    }
+    section(ui, "Reducer");
+    choose(
+        ui,
+        "target-family",
+        &mut b.p.design.family,
+        &[
+            (Family::Planetary, "Planetary"),
+            (Family::Cycloidal, "Cycloidal"),
+        ],
+    );
     let s = &mut b.p.spec;
+    ui.add_space(5.);
+    ui.separator();
     section(ui, "Output requirements");
-    field(ui, "Peak torque", &mut s.peak, -1e7..=1e7, 0.1, "N·m", 2);
     field(
         ui,
-        "Continuous torque",
+        "Min continuous",
         &mut s.continuous,
-        -1e7..=1e7,
+        0.01..=5000.,
         0.1,
         "N·m",
         2,
     );
-    field(ui, "Loaded speed", &mut s.speed, -1e7..=1e7, 1., "rpm", 1);
-    ui.add_space(3.);
+    field(
+        ui,
+        "At output speed",
+        &mut s.speed,
+        0.1..=30000.,
+        1.,
+        "rpm",
+        1,
+    );
+    field(
+        ui,
+        "Min peak",
+        &mut s.peak,
+        s.continuous..=5000.,
+        0.1,
+        "N·m",
+        2,
+    )
+    .on_hover_text("Peak rises automatically if you request more continuous torque.");
+    ui.add_space(5.);
     ui.separator();
-    section(ui, "Maximum dimensions");
+    section(ui, "Size limits");
     field(
         ui,
-        "Outer diameter",
+        "Max diameter",
         &mut s.diameter,
-        -1e7..=1e7,
+        1.0..=600.,
         0.5,
         "mm",
         1,
     );
     field(
         ui,
-        "Total thickness",
+        "Max thickness",
         &mut s.thickness,
-        -1e7..=1e7,
+        1.0..=600.,
         0.5,
         "mm",
         1,
     );
-    ui.add_space(4.);
-    let c = b.p.conditions;
-    hint(
-        ui,
-        format!(
-            "{:.0} V   /   {:.0} °C   /   {:.2} s {} peak at {:.0} rpm",
-            c.volts,
-            c.ambient,
-            c.seconds,
-            if c.warm { "warm" } else { "preset" },
-            c.peak_rpm
-        ),
-    );
-    if let Some(err) = s.errors() {
-        warn(ui, err)
-    }
-    if button(
-        ui,
-        if b.advanced {
-            "−   Advanced settings"
-        } else {
-            "+   Advanced settings"
-        },
-        Normal,
-    ) {
-        b.advanced = !b.advanced
-    }
-    if b.advanced {
-        advanced(ui, b)
-    }
-    if let Some(r) = &b.results {
-        if r.choices.iter().all(|x| !x.eval.passes()) {
+    if b.fix_ready {
+        ui.add_space(5.);
+        if let Some(w) = drive_ceiling(&b.p)
+            && b.p.spec.power() > w
+        {
             warn(
                 ui,
-                "No match found. Compare results to inspect the closest designs.",
-            )
+                format!(
+                    "Needs {:.0} W at the shaft. Drive limit is {:.0} W before motor losses.",
+                    b.p.spec.power(),
+                    w
+                ),
+            );
         } else {
-            hint(
-                ui,
-                format!("{} trials   ·   {} ms   ·   results ready", r.checked, r.ms),
-            )
+            hint(ui, "Auto-fix has finished. Review the result below.");
         }
     }
-    if !b.eval.passes() {
-        section(ui, "Outside target");
-        for s in &b.eval.failures {
-            warn(ui, s)
-        }
-    }
-    ui.separator();
-    section(ui, "Design locks");
-    locks(ui, &mut b.p.locks);
 }
 fn locks(ui: &mut Ui, l: &mut Locks) {
     toggle(ui, &mut l.family, "Reducer family");
@@ -344,26 +449,244 @@ fn advanced(ui: &mut Ui, b: &mut Bench) {
     );
     ui.separator();
 }
+fn component_icon(ui: &Ui, at: Pos2, group: Group) {
+    use Group::*;
+    let pen = Stroke::new(1.15, palette(ui).ink);
+    let path = |v: &[(f32, f32)]| {
+        ui.painter().add(Shape::line(
+            v.iter().map(|&(x, y)| at + vec2(x, y)).collect(),
+            pen,
+        ));
+    };
+    match group {
+        Input | Stage => {
+            let count = if group == Input { 8 } else { 10 };
+            let mut rim = Vec::new();
+            for i in 0..count {
+                let angle = std::f32::consts::TAU * i as f32 / count as f32;
+                let u = Vec2::angled(angle);
+                if group == Input {
+                    ui.painter().line_segment([at + 4. * u, at + 6.7 * u], pen);
+                } else {
+                    rim.push(at + u * 6.6);
+                    rim.push(at + Vec2::angled(angle + 0.3) * 5.2);
+                }
+            }
+            if !rim.is_empty() {
+                ui.painter().add(Shape::closed_line(rim, pen));
+            }
+            ui.painter()
+                .circle_stroke(at, if group == Input { 4.1 } else { 2.1 }, pen);
+        }
+        Carrier => {
+            edge(ui, Rect::from_center_size(at, vec2(12., 9.)), 1, pen.color);
+            path(&[(-8., 0.), (8., 0.)]);
+            for x in [-3., 3.] {
+                path(&[(x, -4.), (x, 4.)]);
+            }
+        }
+        Stator | Housing => {
+            path(&[(-7., -2.), (0., -5.), (7., -2.), (0., 1.), (-7., -2.)]);
+            if group == Stator {
+                for h in [1., 4.] {
+                    path(&[(-7., h), (0., h + 3.), (7., h)])
+                }
+            } else {
+                path(&[(-7., -2.), (-7., 3.), (0., 6.), (7., 3.), (7., -2.)]);
+                path(&[(0., 1.), (0., 6.)])
+            }
+        }
+        Magnet => {
+            path(&[
+                (-6., -5.),
+                (-6., 2.),
+                (-4., 5.),
+                (4., 5.),
+                (6., 2.),
+                (6., -5.),
+                (2., -5.),
+                (2., 1.),
+                (-2., 1.),
+                (-2., -5.),
+                (-6., -5.),
+            ]);
+            for x in [-6., 2.] {
+                path(&[(x, -2.), (x + 4., -2.)]);
+            }
+        }
+        Winding => {
+            path(&[(-8., 2.), (-6., 2.)]);
+            for i in [-4., 0., 4.] {
+                ui.painter().add(Shape::line(
+                    (0..=22)
+                        .map(|j| {
+                            let a = j as f32 * std::f32::consts::TAU / 22.;
+                            at + vec2(i + 1.8 * a.cos() + a.sin(), 4. * a.sin())
+                        })
+                        .collect(),
+                    pen,
+                ));
+            }
+            path(&[(6., -2.), (8., -2.)]);
+        }
+        _ => {
+            for r in [5.8, 2.8] {
+                ui.painter().circle_stroke(at, r, pen);
+            }
+        }
+    }
+}
+
+pub fn assembly(ui: &mut Ui, b: &mut Bench, height: f32) {
+    // Tighten the rows on short displays, leaving the design targets reachable.
+    let tight = ((437. - height) / 78.).clamp(0., 1.);
+    use Group::*;
+    let d = b.p.design;
+    let g = &b.a.gear;
+    let planetary = d.family == Family::Planetary;
+    let rows = [
+        (
+            Input,
+            Input.name(d.family),
+            if planetary {
+                format!("{} teeth", d.sun)
+            } else {
+                format!("{} mm", d.eccentric)
+            },
+            1,
+        ),
+        (
+            Stage,
+            if planetary {
+                "Planet gears"
+            } else {
+                "Cycloidal disc"
+            },
+            if planetary {
+                format!("{} teeth", d.planet)
+            } else {
+                format!("{} lobes", d.lobes)
+            },
+            if planetary { g.count } else { 1 },
+        ),
+        (
+            Ring,
+            Ring.name(d.family),
+            format!(
+                "{} {}",
+                g.ring_teeth,
+                if planetary { "teeth" } else { "rollers" }
+            ),
+            1,
+        ),
+        (Carrier, "Carrier", "Output".into(), 1),
+        (Stator, "Stator stack", format!("{} mm", d.stack), 1),
+        (Rotor, "Rotor bell", format!("{} poles", d.poles), 1),
+        (
+            Magnet,
+            "Magnets",
+            format!("{} blocks", d.poles * d.stack.div_ceil(20)),
+            d.poles * d.stack.div_ceil(20),
+        ),
+        (Winding, "Windings", format!("{} AWG", d.awg), 1),
+        (Housing, "Housing", "Shell and covers".into(), 1),
+    ];
+    let sel = b.selected.unwrap_or(Input);
+    let p = palette(ui);
+    ui.spacing_mut().item_spacing.y = 0.;
+    for (i, (group, label, detail, _)) in rows.iter().enumerate() {
+        if i == 0 || i == 4 {
+            if i == 4 {
+                ui.add_space(8. - 4. * tight);
+            }
+            section(ui, if i == 0 { "Reducer" } else { "Motor & housing" });
+            ui.add_space(3. * (1. - tight));
+        }
+        let r = row(ui, 29. - 5. * tight);
+        let on = sel == *group;
+        let response = cap(
+            ui,
+            &format!("assembly/{group:?}"),
+            r,
+            "",
+            if on { Normal } else { Quiet },
+        )
+        .on_hover_text(if on {
+            "Edit component parameters"
+        } else {
+            "Select component · click again to edit"
+        });
+        component_icon(ui, r.left_center() + vec2(15., 0.), *group);
+        left(
+            ui,
+            r.left() + 31.,
+            r.center().y,
+            label,
+            if on { bold(13.) } else { font(13.) },
+            p.ink,
+        );
+        right(
+            ui,
+            r.right() - 9.,
+            r.center().y,
+            detail,
+            mono(11.5),
+            p.faint,
+        );
+        if response.clicked() {
+            b.select(*group);
+            b.editing = on;
+        }
+    }
+    let selected = rows.iter().find(|v| v.0 == sel);
+    let label = selected.map_or(sel.name(d.family), |v| v.1);
+    for (name, v) in [
+        ("Selection", label.to_owned()),
+        (
+            "Quantity",
+            selected.map_or_else(|| "Group".into(), |v| v.3.to_string()),
+        ),
+    ] {
+        let r = row(ui, 30. - 5. * tight);
+        left(ui, r.left(), r.center().y, name, font(12.5), p.faint);
+        right(ui, r.right(), r.center().y, v, mono(12.5), p.ink);
+        line(ui, r.left_bottom(), r.right_bottom(), p.cut);
+    }
+    ui.add_space(12. - 5. * tight);
+    let key = row(ui, 29.);
+    if cap(ui, "targets-back", key, "Design targets", Normal).clicked() {
+        b.tab = Tab::Spec;
+        b.advanced = false;
+        b.comparing = false;
+    }
+    let pos = key.center() - vec2(60., 0.);
+    ui.painter().add(Shape::line(
+        vec![pos + vec2(2., -5.), pos - vec2(3., 0.), pos + vec2(2., 5.)],
+        Stroke::new(1.2, p.ink),
+    ));
+}
 pub fn design(ui: &mut Ui, b: &mut Bench) {
-    let d = &mut b.p.design;
     choose(
         ui,
         "family",
-        &mut d.family,
+        &mut b.p.design.family,
         &[
             (Family::Planetary, "Planetary"),
             (Family::Cycloidal, "Cycloidal"),
         ],
     );
-    let family = d.family;
-    let sel = b.selected.unwrap_or(if family == Family::Planetary {
-        Group::Stage
-    } else {
-        Group::Ring
-    });
+    let family = b.p.design.family;
+    let sel = b.selected.unwrap_or(Group::Input);
     let group = sel.name(family);
     let r = row(ui, 30.);
-    left(ui, r.left(), r.center().y, group, bold(19.), INK);
+    left(
+        ui,
+        r.left(),
+        r.center().y,
+        group,
+        bold(16.),
+        palette(ui).ink,
+    );
     let iso = b.isolated == Some(sel);
     if cap(
         ui,
@@ -374,6 +697,10 @@ pub fn design(ui: &mut Ui, b: &mut Bench) {
     )
     .clicked()
     {
+        if b.view == View::Plan {
+            b.view = View::Internal;
+            b.frame();
+        }
         b.isolated = if iso { None } else { Some(sel) };
         b.hidden.clear();
     }
@@ -387,6 +714,10 @@ pub fn design(ui: &mut Ui, b: &mut Bench) {
     )
     .clicked()
     {
+        if b.view == View::Plan {
+            b.view = View::Internal;
+            b.frame();
+        }
         b.isolated = None;
         if hide {
             b.hidden.retain(|&x| x != sel)
@@ -394,6 +725,7 @@ pub fn design(ui: &mut Ui, b: &mut Bench) {
             b.hidden.push(sel)
         }
     }
+    let d = &mut b.p.design;
     let g = &b.a.gear;
     let m = &b.a.motor;
     use Group::*;
@@ -737,151 +1069,44 @@ pub fn design(ui: &mut Ui, b: &mut Bench) {
         }
     }
 }
-pub fn parts(ui: &mut Ui, b: &mut Bench) {
-    let cost = &b.cost;
-    section(ui, "Estimated unit cost");
-    ui.label(RichText::new(format!("USD  {:.0} – {:.0}", cost.low, cost.high)).font(digits(26.)));
-    if cost.unknown > 0 {
-        warn(
-            ui,
-            format!("Partial cost · {} unpriced items", cost.unknown),
-        )
-    }
-    hint(
-        ui,
-        format!(
-            "{} unit build · excludes shipping, tax and tooling beyond setup. Prices as of {}.",
-            b.p.conditions.quantity, b.p.catalog.observed
-        ),
-    );
-    for kind in ["Purchased", "Make", "Consumables"] {
-        let lines = cost.lines.iter().filter(|l| match kind {
-            "Purchased" => l.basis != "Make",
-            "Make" => l.basis == "Make" && l.label != "Consumables",
-            _ => l.label == "Consumables",
-        });
-        let known = lines.clone().all(|l| l.unit.is_some());
-        let sum = lines.map(|l| l.qty * l.unit.unwrap_or(0.)).sum::<f64>();
-        value(
-            ui,
-            kind,
-            format!("{}$ {sum:.2}", if known { "" } else { "Partial " }),
-        );
-    }
-    if b.details {
-        section(ui, "Manufacturing")
-    }
+pub fn manufacturing(ui: &mut Ui, b: &mut Bench) {
     let mut inspect = None;
-    if b.details {
-        for (g, msg) in &b.a.warnings {
-            let r = row(ui, 29.);
-            if cap(
-                ui,
-                &format!("inspect{msg}"),
-                r,
-                g.name(b.p.design.family),
-                Normal,
-            )
-            .clicked()
-            {
-                inspect = Some(*g)
-            }
-            hint(ui, msg)
-        }
-        field(
-            ui,
-            "Tolerance ±",
-            &mut b.p.conditions.process_mm,
-            0.0001..=2.,
-            0.001,
-            "mm",
-            4,
-        );
-        field(
-            ui,
-            "Quantity",
-            &mut b.p.conditions.quantity,
-            1..=100000,
-            1.,
-            "pcs",
-            0,
-        );
+    if b.a.warnings.is_empty() {
+        hint(ui, "No manufacturing warnings for the current settings.");
     }
-    ui.separator();
-    for purchased in [true, false] {
-        section(
+    for (g, msg) in &b.a.warnings {
+        let r = row(ui, 29.);
+        if cap(
             ui,
-            if purchased {
-                "Purchased & entered"
-            } else {
-                "Custom fabrication"
-            },
-        );
-        for (i, l) in cost
-            .lines
-            .iter()
-            .enumerate()
-            .filter(|(_, l)| (!l.id.is_empty() || l.basis == "Entered") == purchased)
+            &format!("inspect{msg}"),
+            r,
+            g.name(b.p.design.family),
+            Normal,
+        )
+        .clicked()
         {
-            let key = format!("bom{i}{}", l.id);
-            let open = b.price_item.as_ref() == Some(&key);
-            let r = row(ui, 33.);
-            let resp = ui
-                .interact(r, ui.make_persistent_id(&key), Sense::click())
-                .on_hover_cursor(CursorIcon::PointingHand);
-            if open || resp.hovered() {
-                fill(ui, r, 5, DECK)
-            }
-            left(
-                ui,
-                r.left() + 3.,
-                r.center().y,
-                if l.qty.fract() > 0. {
-                    format!("{:.1}", l.qty)
-                } else {
-                    format!("{}×", l.qty)
-                },
-                mono(11.),
-                FAINT,
-            );
-            left(ui, r.left() + 40., r.center().y, &l.label, bold(13.), INK);
-            right(
-                ui,
-                r.right() - 6.,
-                r.center().y,
-                l.unit
-                    .map(|x| format!("${:.2}", x * l.qty))
-                    .unwrap_or("TBD".into()),
-                mono(12.),
-                INK,
-            );
-            line(ui, r.left_bottom(), r.right_bottom(), hex(0xdfe1dc));
-            if resp.clicked() {
-                b.price_item = if open { None } else { Some(key.clone()) };
-                b.selected = Some(l.group)
-            }
-            if open {
-                hint(ui, format!("{}   /   {}", l.basis, l.note));
-                if let Some(p) = b.p.catalog.items.iter_mut().find(|p| p.id == l.id) {
-                    ui.hyperlink_to(format!("Supplier · {} ↗", p.supplier), &p.url);
-                    let mut known = p.price.is_some();
-                    if toggle(ui, &mut known, "Price known") {
-                        p.price = known.then_some(0.);
-                        p.basis = "entered".into()
-                    }
-                    if let Some(v) = &mut p.price
-                        && field(ui, "Each", v, 0.0..=1e6, 0.1, "USD", 2).changed()
-                    {
-                        p.basis = "entered".into()
-                    }
-                }
-                let r = row(ui, 29.);
-                if cap(ui, &format!("jump{i}"), r, "Inspect in assembly", Normal).clicked() {
-                    inspect = Some(l.group)
-                }
-            }
+            inspect = Some(*g)
         }
+        hint(ui, msg)
     }
+    field(
+        ui,
+        "Tolerance ±",
+        &mut b.p.conditions.process_mm,
+        0.0001..=2.,
+        0.001,
+        "mm",
+        4,
+    );
+    field(
+        ui,
+        "Quantity",
+        &mut b.p.conditions.quantity,
+        1..=100000,
+        1.,
+        "pcs",
+        0,
+    );
     if let Some(g) = inspect {
         b.select(g)
     }

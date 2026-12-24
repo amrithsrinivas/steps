@@ -6,9 +6,24 @@ rust-version.workspace = true
 
 [dependencies]
 steps-core = { path = "../steps-core" }
-bevy = { version = "=0.20.1", default-features = false, features = ["3d","png","multi_threaded"] }
+bevy = { version = "=0.20.1", default-features = false, features = ["png"] }
 bevy_egui = { version = "0.43.1", default-features = false, features = ["render","default_fonts","manage_clipboard","open_url"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
 earcutr = "0.5"
 gltf = { version = "1.4", default-features = false, features = ["utils","names"] }
-rfd = "0.18"
 serde_json.workspace = true
+
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+bevy = { version = "=0.20.1", default-features = false, features = ["3d","multi_threaded"] }
+rfd = "0.18"
+
+[target.'cfg(target_arch = "wasm32")'.dependencies]
+bevy = { version = "=0.20.1", default-features = false, features = [
+    "std", "web", "async_executor", "bevy_asset", "bevy_log", "bevy_winit", "webgl2",
+    "bevy_pbr", "bevy_anti_alias", "mesh_picking", "bevy_render", "bevy_light",
+    "bevy_mesh", "bevy_image", "bevy_window", "bevy_core_pipeline", "bevy_camera", "bevy_color",
+] }
+wasm-bindgen = "0.2"
+wasm-bindgen-futures = "0.4"
+js-sys = "0.3"
+rfd = { version = "0.18", features = ["file-handle-inner"] }

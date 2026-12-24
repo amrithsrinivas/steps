@@ -1,3 +1,4 @@
+use bevy::platform::time::Instant;
 use bevy::{prelude::*, tasks::AsyncComputeTaskPool};
 use std::{
     path::PathBuf,
@@ -5,16 +6,17 @@ use std::{
         Arc, Mutex,
         atomic::{AtomicBool, Ordering},
     },
-    time::Instant,
 };
 use steps_core::*;
 
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
 pub enum View {
-    Assembled,
     #[default]
+    Plan,
+    Assembled,
     Internal,
     Motor,
+    Cutaway,
     Exploded,
 }
 #[derive(Clone, Copy, PartialEq, Debug, Default)]
@@ -28,10 +30,11 @@ pub enum Tab {
 #[derive(Clone, Copy, PartialEq, Debug)]
 pub enum JobKind {
     Search,
+    Fix,
     Sim,
 }
 enum Output {
-    Search(SearchResult),
+    Search(Box<SearchResult>),
     Run(Box<Run>),
 }
 struct Pending {
@@ -41,6 +44,7 @@ struct Pending {
 }
 struct Job {
     kind: JobKind,
+    apply_best: bool,
     rev: u64,
     stop: Arc<AtomicBool>,
     work: Arc<Mutex<Pending>>,
@@ -51,6 +55,8 @@ struct Job {
 pub struct Bench {
     pub cycle: [Clearance; 2],
     pub comparing: bool,
+    pub editing: bool,
+    pub alternatives: bool,
     pub exiting: bool,
     pub p: Project,
     pub a: Assembly,
@@ -74,6 +80,7 @@ pub struct Bench {
     pub origin: Vec2,
     pub span: f32,
     pub separation: f32,
+    pub cut_depth: f32,
     pub angle: f64,
     pub playing: bool,
     pub speed: f64,
@@ -90,6 +97,9 @@ pub struct Bench {
     pub confirm: Option<FileAction>,
     pub dialog: Option<DialogKind>,
     pub price_item: Option<String>,
+    pub bom_filter: crate::bom::Filter,
+    pub fix_ready: bool,
+    pub show_fix: bool,
     job: Option<Job>,
     pub last_ms: u128,
     pub last_edit: Option<Instant>,
@@ -105,6 +115,7 @@ pub enum FileAction {
     New,
     Quit,
 }
+pub const NEW_PROJECT: &str = "Joint 01.steps";
 impl Default for Bench {
     fn default() -> Self {
         let p = Project::default();
@@ -114,6 +125,8 @@ impl Default for Bench {
         Self {
             cycle: a.gear.cycle(&p.design),
             comparing: false,
+            editing: false,
+            alternatives: false,
             exiting: false,
             p,
             a,
@@ -124,19 +137,20 @@ impl Default for Bench {
             dirty: false,
             undo: vec![],
             redo: vec![],
-            tab: Tab::Spec,
-            view: View::Internal,
+            tab: Tab::Design,
+            view: View::Cutaway,
             selected: None,
             isolated: None,
             hidden: vec![],
             zoom: 1.,
-            yaw: 0.65,
+            yaw: 1.74,
             orbit: false,
-            pitch: 0.36,
+            pitch: -0.125,
             pan: Vec2::ZERO,
             origin: Vec2::splat(0.5),
             span: 0.18,
-            separation: 1.,
+            separation: 0.55,
+            cut_depth: 0.44,
             angle: 0.,
             playing: false,
             speed: 0.1,
@@ -153,6 +167,9 @@ impl Default for Bench {
             confirm: None,
             dialog: None,
             price_item: None,
+            bom_filter: Default::default(),
+            fix_ready: false,
+            show_fix: false,
             job: None,
             last_ms: 0,
             last_edit: None,
@@ -206,6 +223,10 @@ impl Bench {
         self.rev += 1;
         self.dirty = true;
         self.results = None;
+        self.fix_ready = false;
+        self.show_fix = false;
+        self.comparing = false;
+        self.alternatives = false;
         self.stale = self.stale || self.run.is_some();
         self.run = None;
         self.playing = false;
@@ -216,7 +237,10 @@ impl Bench {
         if self.p == old {
             return;
         }
-        let reopt = self.p.spec != old.spec && self.autorank && self.tab == Tab::Spec;
+        if self.p.spec != old.spec {
+            self.p.spec.peak = self.p.spec.peak.max(self.p.spec.continuous);
+        }
+        let reopt = self.p.spec != old.spec && self.autorank;
         if !coalesce || self.last_edit.is_none_or(|i| i.elapsed().as_millis() > 450) {
             self.undo.push(old);
             if self.undo.len() > 64 {
@@ -243,8 +267,13 @@ impl Bench {
         }
         self.last_edit = None;
     }
+    #[cfg(not(target_arch = "wasm32"))]
     pub fn open_path(&mut self, path: PathBuf) {
-        match Project::load(&path) {
+        let result = Project::load(&path);
+        self.open_project(path, result)
+    }
+    pub fn open_project(&mut self, path: PathBuf, result: Result<Project, String>) {
+        match result {
             Ok(p) => {
                 *self = Self::default();
                 self.p = p;
@@ -274,6 +303,31 @@ impl Bench {
             self.dialog = Some(DialogKind::Open);
         }
     }
+    #[cfg(target_arch = "wasm32")]
+    pub fn save(&mut self, save_as: bool) {
+        let name = self
+            .path
+            .as_ref()
+            .and_then(|p| p.file_name())
+            .and_then(|s| s.to_str())
+            .unwrap_or(NEW_PROJECT);
+        match self
+            .p
+            .encode()
+            .and_then(|data| crate::web::download(name, &data, save_as))
+        {
+            Ok(true) => {
+                self.dirty = false;
+                self.status = "Download requested".into();
+                if let Some(next) = self.confirm.take() {
+                    self.file(next, true);
+                }
+            }
+            Ok(false) => self.status = "Download cancelled".into(),
+            Err(e) => self.status = e,
+        }
+    }
+    #[cfg(not(target_arch = "wasm32"))]
     pub fn save(&mut self, save_as: bool) {
         if let Some(path) = self.path.clone().filter(|_| !save_as) {
             self.write_file(path);
@@ -282,6 +336,7 @@ impl Bench {
             self.dialog = Some(DialogKind::Save);
         }
     }
+    #[cfg(not(target_arch = "wasm32"))]
     fn write_file(&mut self, path: PathBuf) {
         match self.p.save(&path) {
             Ok(()) => {
@@ -304,6 +359,28 @@ impl Bench {
             (w.progress, w.preview.clone())
         })
     }
+    pub fn auto_fix(&mut self) {
+        if self.fix_ready {
+            self.show_fix = true;
+        } else {
+            self.comparing = false;
+            self.alternatives = false;
+            self.start(JobKind::Fix);
+        }
+    }
+
+    pub fn apply_proposal(&mut self) {
+        if let Some(proposal) = self.results.as_ref().and_then(|r| r.proposal.clone()) {
+            let prev = self.p.clone();
+            self.p.spec = proposal.spec;
+            self.p.design = proposal.design;
+            self.edited(prev, false);
+            self.pending_opt = None;
+            self.eval = proposal.eval;
+            self.status = "Alternative applied · Undo available".into();
+        }
+    }
+
     pub fn start(&mut self, kind: JobKind) {
         self.cancel();
         if let Err(e) = self.p.validate() {
@@ -318,28 +395,38 @@ impl Bench {
             preview: None,
         }));
         let p = self.p.clone();
+        let apply_best = !self.comparing;
         self.job = Some(Job {
             kind,
+            apply_best,
             rev: self.rev,
             stop: stop.clone(),
             work: work.clone(),
             start: Instant::now(),
         });
         self.status = match kind {
-            JobKind::Search => "Searching designs",
+            JobKind::Search | JobKind::Fix => "Searching designs",
             JobKind::Sim => "Simulating actuator",
         }
         .into();
         AsyncComputeTaskPool::get()
             .spawn(async move {
                 let result = match kind {
-                    JobKind::Search => search(&p, &stop, |f, c| {
-                        let mut w = work.lock().unwrap();
-                        w.progress = f;
-                        if c.is_some() {
-                            w.preview = c
+                    JobKind::Search | JobKind::Fix => {
+                        let progress = |f, c: Option<Candidate>| {
+                            let mut w = work.lock().unwrap();
+                            w.progress = f;
+                            if c.is_some() {
+                                w.preview = c
+                            }
+                        };
+                        if apply_best {
+                            solve(&p, &stop, progress)
+                        } else {
+                            search(&p, &stop, progress)
                         }
-                    })
+                    }
+                    .map(Box::new)
                     .map(Output::Search),
                     JobKind::Sim => {
                         let a = Assembly::new(&p.design, &p.conditions);
@@ -361,11 +448,13 @@ impl Bench {
         };
         if let Some(x) = results.choices.get(index) {
             let comparing = self.comparing;
+            let alternatives = self.alternatives;
             let prev = self.p.clone();
             self.p.design = x.design;
             self.edited(prev, false);
             self.eval = x.eval.clone();
             self.comparing = comparing;
+            self.alternatives = alternatives;
             self.status = if x.eval.passes() {
                 "Selected prediction"
             } else {
@@ -389,20 +478,28 @@ impl Bench {
         };
         self.last_ms = j.start.elapsed().as_millis();
         let rev = j.rev;
+        let apply_best = j.apply_best && !self.comparing;
+        let manual = j.kind == JobKind::Fix;
         self.job = None;
         if self.rev != rev {
             return;
         }
         match done {
             Output::Search(r) => {
-                let pass = r.choices.first().is_some_and(|x| x.eval.passes());
+                let winner = r.winner();
                 let msg = format!("{} trials · {} ms", r.checked, r.ms);
-                self.results = Some(r);
-                if pass {
-                    self.select_candidate(0);
-                    self.status = msg
+                self.results = Some(*r);
+                self.fix_ready = apply_best && winner.is_none();
+                if let Some(i) = winner {
+                    if apply_best {
+                        self.select_candidate(i);
+                        self.status = format!("Design fitted · {msg}");
+                    } else {
+                        self.status = msg;
+                    }
                 } else {
-                    self.status = "No match in search range".into()
+                    self.status = "No match found".into();
+                    self.show_fix = manual && apply_best;
                 }
             }
             Output::Run(r) => {
@@ -411,6 +508,13 @@ impl Bench {
                 self.run = Some(*r);
                 self.segment = Segment::Motion;
                 self.tab = Tab::Sim;
+                self.comparing = false;
+                self.editing = false;
+                self.advanced = false;
+                self.alternatives = false;
+                if self.view == View::Plan {
+                    self.change_view(View::Internal);
+                }
                 self.playhead = 0.;
                 self.playing = true;
                 self.angle = 0.;
@@ -471,15 +575,22 @@ impl Bench {
         self.orbit = false;
         self.pan = Vec2::ZERO;
         self.zoom = 1.;
-        self.yaw = if self.view == View::Exploded {
-            1.08
-        } else {
-            0.65
+        self.yaw = match self.view {
+            View::Exploded => 1.17,
+            View::Cutaway => 1.74,
+            _ => 0.65,
         };
-        self.pitch = 0.36;
+        self.pitch = if self.view == View::Cutaway {
+            -0.125
+        } else if self.view == View::Exploded {
+            0.18
+        } else {
+            0.36
+        };
     }
     pub fn change_view(&mut self, v: View) {
         self.view = v;
+        self.pick = None;
         self.hidden.clear();
         self.isolated = None;
         self.frame()
@@ -487,7 +598,26 @@ impl Bench {
     pub fn select(&mut self, g: Group) {
         self.playing = false;
         self.orbit = false;
+        self.comparing = false;
+        if self.view == View::Plan {
+            match g {
+                Group::Stator | Group::Rotor | Group::Magnet | Group::Winding => {
+                    self.change_view(View::Motor)
+                }
+                Group::Board | Group::Bearing | Group::Shaft | Group::Fixing => {
+                    self.change_view(View::Exploded)
+                }
+                _ => {}
+            }
+        }
         self.selected = Some(g);
+        self.advanced = false;
+        self.alternatives = false;
+        self.editing = (self.tab == Tab::Design && self.editing)
+            || matches!(
+                g,
+                Group::Magnet | Group::Shaft | Group::Fixing | Group::Bearing | Group::Board
+            );
         self.tab = Tab::Design;
         self.hidden.retain(|&x| x != g);
         if self.isolated.is_some() {
@@ -498,15 +628,19 @@ impl Bench {
 #[derive(Clone, Copy)]
 pub enum DialogKind {
     Open,
+    #[cfg(not(target_arch = "wasm32"))]
     Save,
 }
+#[cfg(not(target_arch = "wasm32"))]
 type Picker = std::pin::Pin<Box<dyn Future<Output = Option<rfd::FileHandle>>>>;
 
+#[cfg(not(target_arch = "wasm32"))]
 #[derive(Default)]
 pub struct ProjectDialog(Option<(DialogKind, Picker)>);
 
 /// AppKit requires sheets to be created on the main thread. Poll once each
 /// frame so the event loop can deliver the completion without a blocking wait.
+#[cfg(not(target_arch = "wasm32"))]
 pub fn file_dialog(mut sheet: NonSendMut<ProjectDialog>, mut b: ResMut<Bench>) {
     if sheet.0.is_none()
         && let Some(kind) = b.dialog.take()
@@ -514,7 +648,7 @@ pub fn file_dialog(mut sheet: NonSendMut<ProjectDialog>, mut b: ResMut<Bench>) {
         let dialog = rfd::AsyncFileDialog::new().add_filter("steps project", &["steps"]);
         let picker: Picker = match kind {
             DialogKind::Open => Box::pin(dialog.pick_file()),
-            DialogKind::Save => Box::pin(dialog.set_file_name("actuator.steps").save_file()),
+            DialogKind::Save => Box::pin(dialog.set_file_name(NEW_PROJECT).save_file()),
         };
         sheet.0 = Some((kind, picker));
     }

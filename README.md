@@ -1,12 +1,12 @@
 # steps
 
-Design one quasi-direct-drive actuator from a loaded operating point, a peak torque and a size limit. Inspect the custom motor and transmission in 3D, change the parts, compare cost and run a local dynamometer simulation. The native application uses Rust and Bevy 0.20.1.
+Design one quasi-direct-drive actuator from a loaded operating point, a peak torque and a size limit. Inspect the custom motor and transmission in 3D, change the parts, compare cost and run a local dynamometer simulation. The macOS and WebAssembly builds share the same Rust simulation and Bevy 0.20.1 scene.
 
 ![Graphite workspace with the planetary actuator sectioned at 44%](docs/evidence/magnet-cutaway.png)
 
 **This is a design prototype.** Performance, clearances, component loads and costs are estimates. An in-range result means the implemented checks passed. Validate against hardware before relying on a design.
 
-## Run
+## Run on macOS
 
 The first verified platform is Apple Silicon, macOS 27.3, with Xcode command line tools and Rust 1.100.1. The first source build needs Cargo dependencies. The running application includes the catalog, fonts and component models. No server, external solver or asset authoring software is required.
 
@@ -16,6 +16,23 @@ cargo run --locked --release -p steps -- examples/cycloidal.steps
 ```
 
 For development use `cargo run --locked -p steps`. Add `--offline` after dependencies are cached. Run `scripts/package-mac.sh` to generate the locally signed `dist/steps.app`. The Mac ZIP and bundle are local build products. Public signing and notarization are pending.
+
+## Build and host the web app
+
+Use Rust with the WebAssembly target, Trunk, Python 3 and the `zip` command. From the repository root, run
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo install --locked trunk --version 0.22.2
+./scripts/package-web.sh
+python3 -m http.server 8080 --bind 127.0.0.1 --directory dist/web
+```
+
+Open [localhost:8080](http://localhost:8080/) in a browser with WebGL 2 enabled. For a development server with automatic rebuilds, run `trunk serve` instead of packaging. The first build may download matching wasm-bindgen and wasm-opt tools. [View the packaged app in Chrome](docs/evidence/web.png).
+
+Publish **the contents of `dist/web/`** or extract `dist/steps-web.zip` into the directory you want to serve. Keep `index.html`, the generated JavaScript, WebAssembly, `snippets/` and other assets together. The paths are relative, so a root URL or a subdirectory such as `/steps/` works. Serve over HTTPS with `application/wasm` for `.wasm` and a JavaScript MIME type for `.js`. Enable Brotli or gzip for faster loading. Opening the HTML directly from disk won't work.
+
+Designs and simulations stay in the browser. **Open** reads a local `.steps` file. **Download** and **Download as…** save a copy through the browser. Keep a downloaded copy before leaving the page. The web build runs on one thread, so a large design search can briefly pause interaction. It uses point lights for fill and omits compute-based ambient occlusion. The native build retains its background compute pool, rendering settings and filesystem access.
 
 ## Try a design
 

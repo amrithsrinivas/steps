@@ -1,20 +1,27 @@
-"""Refresh the Mac dependency inventory from a locked and cached checkout."""
+"""Refresh the Mac or browser dependency inventory from a locked and cached checkout."""
+import argparse
 import json
 from pathlib import Path
 from subprocess import check_output
 
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("--web", action="store_true", help="write notices to the built web site")
+web = parser.parse_args().web
+target = "wasm32-unknown-unknown" if web else "aarch64-apple-darwin"
+output = Path("dist/web" if web else "docs") / "third-party.txt"
 metadata = json.loads(check_output([
     "cargo", "metadata", "--locked", "--offline", "--format-version", "1",
-    "--filter-platform", "aarch64-apple-darwin",
+    "--filter-platform", target,
 ]))
 packages = sorted((p for p in metadata["packages"] if p["source"]),
                   key=lambda p: (p["name"], p["version"]))
 docs = {}
-with Path("docs/third-party.txt").open("w", encoding="utf-8") as dest:
+with output.open("w", encoding="utf-8") as dest:
     def emit(line):
         print(line, file=dest)
-    emit("steps | Rust dependency inventory | aarch64-apple-darwin")
-    emit("Includes build dependencies. See assets/fonts for font notices.")
+    emit(f"steps | Rust dependency inventory | {target}")
+    fonts = "fonts" if web else "assets/fonts"
+    emit(f"Includes build dependencies. See {fonts} for font notices.")
     emit("The numbered texts are package notices shipped in individual crate archives.")
     emit("A dash means no top-level notice was found. Review upstream terms before distribution.\n")
     for p in packages:

@@ -19,6 +19,22 @@ pub fn shaft_power(torque_nm: f64, rpm: f64) -> f64 {
 mod tests {
     use super::*;
     #[test]
+    fn project_bytes_round_trip_and_validate_before_use() {
+        let mut project = Project::default();
+        let data = project.encode().unwrap();
+        assert_eq!(Project::decode(&data).unwrap(), project);
+        assert!(Project::decode(&data[..data.len() / 2]).is_err());
+        assert!(
+            Project::decode(&vec![b' '; Project::MAX_BYTES + 1])
+                .unwrap_err()
+                .contains("4 MiB")
+        );
+        project.schema += 1;
+        assert!(project.encode().is_err());
+        assert!(Project::decode(&serde_json::to_vec(&project).unwrap()).is_err());
+    }
+
+    #[test]
     fn initial_operating_points() {
         let p = Project::default();
         for family in [Family::Planetary, Family::Cycloidal] {

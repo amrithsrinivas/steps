@@ -109,11 +109,15 @@ pub fn scope(ui: &mut Ui, b: &mut Bench) {
     let k = b.chart;
     let duration = trace.last().unwrap().t;
     let pane = row(ui, 172.);
-    socket(ui, pane, 10);
+    inset(ui, pane);
     let graph = pane.shrink2(vec2(12., 16.));
     let graph = Rect::from_min_max(graph.min + vec2(0., 14.), graph.max - vec2(0., 10.));
     let n = [2, 2, 3, 3, 1][k];
-    let colors = [ORANGE, hex(0xb2dae6), hex(0xe1ce75)];
+    let colors = [
+        palette(ui).blue,
+        palette(ui).good,
+        tone(ui, 0xffbc79, 0x955624),
+    ];
     let (mut lo, mut hi) = (0_f64, 0.1_f64);
     for s in trace {
         for &v in series(*s, k).iter().take(n) {
@@ -130,13 +134,13 @@ pub fn scope(ui: &mut Ui, b: &mut Bench) {
             ui,
             pos2(x, graph.top()),
             pos2(x, graph.bottom()),
-            hex(0x424549),
+            palette(ui).deck,
         );
         line(
             ui,
             pos2(graph.left(), y),
             pos2(graph.right(), y),
-            hex(0x424549),
+            palette(ui).deck,
         );
     }
     let legends = [
@@ -184,19 +188,24 @@ pub fn scope(ui: &mut Ui, b: &mut Bench) {
         pane.top() + 15.,
         format!("{hi:.1}"),
         mono(11.),
-        MILK,
+        palette(ui).ink,
     );
     let cx = graph.left() + graph.width() * b.playhead as f32;
-    line(ui, pos2(cx, graph.top()), pos2(cx, graph.bottom()), MILK);
+    line(
+        ui,
+        pos2(cx, graph.top()),
+        pos2(cx, graph.bottom()),
+        palette(ui).ink,
+    );
     ui.painter()
-        .circle_filled(pos2(cx, to_y(series(sample, k)[0])), 3.8, MILK);
+        .circle_filled(pos2(cx, to_y(series(sample, k)[0])), 3.8, palette(ui).ink);
     left(
         ui,
         graph.left(),
         pane.bottom() - 14.,
         format!("{:.3} s", duration * b.playhead),
         mono(11.5),
-        MILK,
+        palette(ui).ink,
     );
     right(
         ui,
@@ -204,7 +213,7 @@ pub fn scope(ui: &mut Ui, b: &mut Bench) {
         pane.bottom() - 14.,
         format!("{:.2} s", duration),
         mono(11.5),
-        hex(0xadb2b2),
+        palette(ui).faint,
     );
     let scrub = ui
         .interact(
@@ -325,5 +334,154 @@ pub fn scope(ui: &mut Ui, b: &mut Bench) {
     }
     if let Some(t) = seek {
         b.seek(t)
+    }
+}
+
+/// Resample only when the actuator, environment, or speed range changes.
+#[derive(Default)]
+pub struct Envelope {
+    key: Option<(Design, Conditions, f64)>,
+    values: Vec<f64>,
+    top: f64,
+}
+
+impl Envelope {
+    pub fn show(&mut self, ui: &mut Ui, b: &mut Bench, pane: Rect) {
+        let spec = b.p.spec;
+        let pane = pane.shrink2(vec2(12., 12.));
+        let x = pane.left() + 13.;
+        let end = pane.right() - 13.;
+        let y = pane.top();
+        let ink = hex(0xf2f6fb);
+        let faint = hex(0xbecbd7);
+        let grid = hex(0x343f4a);
+        let trace = hex(0x91ccff);
+        fill(ui, pane.translate(vec2(0., 1.)), 9, palette(ui).lip);
+        fill(ui, pane, 9, hex(0x0c131c));
+        fill(ui, pane.shrink(1.), 8, hex(0x141c27));
+        edge(ui, pane.shrink(1.), 8, hex(0x222d39));
+        left(ui, x, y + 22., "Continuous limit", bold(12.5), ink);
+        right(
+            ui,
+            end - 32.,
+            y + 22.,
+            format!("{:.2}", b.eval.capacity),
+            mono(16.),
+            ink,
+        );
+        right(ui, end, y + 23., "N·m", mono(11.5), faint);
+        let graph =
+            Rect::from_min_max(pos2(x + 19., y + 43.), pos2(end - 12., pane.bottom() - 47.));
+        let resp = ui
+            .interact(
+                graph.expand(5.),
+                ui.make_persistent_id("operating point"),
+                Sense::click_and_drag(),
+            )
+            .on_hover_cursor(CursorIcon::Crosshair)
+            .on_hover_text("Drag to set continuous torque at the requested output speed");
+        let xmax = (spec.speed.clamp(450., 30000.) / 150.).ceil() * 150.;
+        let key = (b.p.design, b.p.conditions, xmax);
+        if self.key != Some(key) {
+            let model = Model::new(&b.a, &b.p.design, &b.p.conditions);
+            self.values = (0..=48)
+                .map(|i| model.continuous_limit(xmax * i as f64 / 48.))
+                .collect();
+            self.key = Some(key);
+        }
+        if !resp.dragged() || self.top <= 0. {
+            self.top = self
+                .values
+                .iter()
+                .copied()
+                .fold(spec.continuous.clamp(1., 5000.), f64::max)
+                .ceil();
+        }
+        let ymax = self.top;
+        let px = |f: f64| graph.left() + f as f32 * graph.width();
+        let py = |v: f64| graph.bottom() - (v / ymax).clamp(0., 1.) as f32 * graph.height();
+        let p = ui.painter();
+        let mut mesh = Mesh::default();
+        let mut pts = Vec::new();
+        for (i, &v) in self.values.iter().enumerate() {
+            let at = pos2(px(i as f64 / 48.), py(v));
+            pts.push(at);
+            mesh.colored_vertex(at, hex(0x283848));
+            mesh.colored_vertex(pos2(at.x, graph.bottom()), hex(0x222e3d));
+            let k = 2 * i as u32;
+            if k > 0 {
+                mesh.add_triangle(k - 2, k - 1, k);
+                mesh.add_triangle(k, k - 1, k + 1);
+            }
+        }
+        p.add(mesh);
+        for i in 0..=3 {
+            let f = i as f64 / 3.;
+            let xx = px(f);
+            line(ui, pos2(xx, graph.top()), pos2(xx, graph.bottom()), grid);
+            text(
+                ui,
+                pos2(xx, graph.bottom() + 11.),
+                Align2::CENTER_CENTER,
+                format!("{:.0}", xmax * f),
+                mono(10.5),
+                faint,
+            );
+        }
+        let tick = (ymax / 2.).floor().max(1.);
+        for j in 0..=2 {
+            let v = tick * j as f64;
+            if v > ymax {
+                break;
+            }
+            let yy = py(v);
+            line(ui, pos2(graph.left(), yy), pos2(graph.right(), yy), grid);
+            right(
+                ui,
+                graph.left() - 7.,
+                yy,
+                format!("{v:.0}"),
+                mono(10.5),
+                faint,
+            );
+        }
+        p.add(Shape::line(pts, Stroke::new(1.45, trace)));
+        let at = pos2(px((spec.speed / xmax).clamp(0., 1.)), py(spec.continuous));
+        let col = if spec.continuous <= b.eval.capacity {
+            ink
+        } else {
+            hex(0xffab91)
+        };
+        p.extend(Shape::dashed_line(
+            &[pos2(graph.left(), at.y), at, pos2(at.x, graph.bottom())],
+            Stroke::new(1., col),
+            3.,
+            3.,
+        ));
+        p.circle(
+            pos2(at.x, py(b.eval.capacity)),
+            2.8,
+            trace,
+            Stroke::new(1., hex(0x141c27)),
+        );
+        p.circle(at, 4.6, col, Stroke::new(1.2, hex(0x141c27)));
+        p.circle_filled(at, 1.6, hex(0x141c27));
+        left(ui, x, pane.bottom() - 15., "N·m / rpm", mono(11.), faint);
+        right(
+            ui,
+            end,
+            pane.bottom() - 15.,
+            format!("{:.1} W", spec.power()),
+            mono(11.5),
+            faint,
+        );
+        if (resp.dragged() || resp.clicked())
+            && let Some(at) = resp.interact_pointer_pos()
+        {
+            let u = ((at.x - graph.left()) / graph.width()).clamp(0., 1.);
+            let v = ((graph.bottom() - at.y) / graph.height()).clamp(0., 1.);
+            b.p.spec.speed = (u as f64 * xmax).round().clamp(0.1, 30000.);
+            b.p.spec.continuous = ((v as f64 * ymax * 10.).round() / 10.).clamp(0.1, 5000.);
+        }
     }
 }

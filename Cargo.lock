@@ -5378,9 +5378,13 @@ dependencies = [
  "bevy_egui",
  "earcutr",
  "gltf",
+ "image",
+ "js-sys",
  "rfd",
  "serde_json",
  "steps-core",
+ "wasm-bindgen",
+ "wasm-bindgen-futures",
 ]
 
 [[package]]
@@ -5389,6 +5393,7 @@ version = "0.1.0"
 dependencies = [
  "serde",
  "serde_json",
+ "web-time",
 ]
 
 [[package]]

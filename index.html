@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#19212b">
+  <title>steps · QDD Studio</title>
+  <link data-trunk rel="icon" href="assets/brand/favicon.png">
+  <link data-trunk rel="rust" href="crates/steps/Cargo.toml" data-bin="steps" data-wasm-opt="z">
+  <style>
+    html, body { margin: 0; background: #19212b; color: #e1e8ee; font: 14px system-ui,sans-serif; }
+    main { height: 100vh; height: 100dvh; min-width: 480px; min-height: 660px; }
+    canvas { display: block; width: 100%; height: 100%; outline: none; touch-action: none; }
+    #loading { position: fixed; inset: 0; display: grid; place-content: center; background: #19212b; text-align: center; }
+    h1 { font-size: 28px; letter-spacing: -1px; margin: 0; }
+    p { color: #b3bfcb; max-width: 27em; margin: 10px 24px 20px; line-height: 1.55; }
+    progress { width: 160px; height: 6px; margin: auto; accent-color: #80bcff; }
+  </style>
+</head>
+<body>
+  <main>
+    <canvas id="steps" tabindex="0" aria-label="steps actuator design workspace"></canvas>
+  </main>
+  <div id="loading" role="status">
+    <h1>steps</h1>
+    <p id="message">Loading the actuator workspace…</p>
+    <progress aria-label="Loading"></progress>
+    <noscript>Enable JavaScript to run steps.</noscript>
+  </div>
+  <script>
+    const fail = message => {
+      const label = document.getElementById("message");
+      if (label) label.textContent = message;
+      document.querySelector("progress")?.remove();
+    };
+    if (!document.createElement("canvas").getContext("webgl2")) {
+      fail("This workspace requires WebGL 2. Enable hardware acceleration or try another browser.");
+    } else {
+      const startupError = () => fail("The workspace could not start. Reload the page or check the browser console.");
+      window.addEventListener("error", startupError);
+      window.addEventListener("unhandledrejection", startupError);
+    }
+    document.getElementById("steps").addEventListener("contextmenu", event => event.preventDefault());
+  </script>
+</body>
+</html>

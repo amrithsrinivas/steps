@@ -133,6 +133,27 @@ pub struct Model<'a> {
     pub d: &'a Design,
     pub c: &'a Conditions,
 }
+fn phase_voltage(c: &Conditions) -> f64 {
+    c.volts / 6f64.sqrt() * 0.95
+}
+
+/// Upper bound before motor and gearbox losses. In point(), emf <= phase voltage
+/// and electromagnetic power is 3 * emf * line current in RMS equivalents.
+pub fn drive_ceiling(p: &Project) -> Option<f64> {
+    let c = &p.conditions;
+    [p.design.driver, Driver::N1, Driver::R4]
+        .into_iter()
+        .filter(|&driver| {
+            driver == p.design.driver || (!p.locks.board && p.design.driver != Driver::Custom)
+        })
+        .map(|driver| Design { driver, ..p.design }.board())
+        .filter(|b| (b.vmin..=b.vmax).contains(&c.volts))
+        .map(|b| {
+            (3. * phase_voltage(c) * c.current.min(b.rms)).min(c.watts.min(b.power) * (1. - b.loss))
+        })
+        .max_by(f64::total_cmp)
+}
+
 impl<'a> Model<'a> {
     pub fn new(a: &'a Assembly, d: &'a Design, c: &'a Conditions) -> Self {
         Self { a, d, c }
@@ -176,7 +197,7 @@ impl<'a> Model<'a> {
         cap(c.current, "Phase current");
         let emf = k * wm / 3.;
         let xl = m.inductance * wm * d.poles as f64 / 2.;
-        let v = c.volts / 6f64.sqrt() * 0.95;
+        let v = phase_voltage(c);
         cap(
             ceiling(r * r + xl * xl, 2. * emf * r, v * v - emf * emf),
             "Bus voltage",
