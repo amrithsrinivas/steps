@@ -1,0 +1,284 @@
+{
+  "schema": 1,
+  "model": "radial-1.0",
+  "spec": {
+    "peak": 9.0,
+    "continuous": 3.0,
+    "speed": 180.0,
+    "diameter": 112.0,
+    "thickness": 88.0
+  },
+  "conditions": {
+    "volts": 48.0,
+    "watts": 1200.0,
+    "current": 45.0,
+    "ambient": 25.0,
+    "cooling": 11.0,
+    "mount": 0.0,
+    "seconds": 1.0,
+    "peak_rpm": 0.0,
+    "warm": true,
+    "initial": 25.0,
+    "winding_limit": 125.0,
+    "load_inertia": 0.012,
+    "radial_load": 80.0,
+    "axial_load": 20.0,
+    "quantity": 1,
+    "process_mm": 0.08,
+    "labor": 30.0,
+    "custom_factor": 1.0,
+    "omit_sun": false
+  },
+  "design": {
+    "family": "Planetary",
+    "driver": "N1",
+    "custom": {
+      "width": 46.0,
+      "length": 46.0,
+      "height": 8.0,
+      "pattern": [
+        38.0,
+        38.0
+      ],
+      "connector": 3.0,
+      "vmin": 10.0,
+      "vmax": 56.0,
+      "rms": 16.0,
+      "pulse": 40.0,
+      "pulse_time": 1.0,
+      "power": 2000.0,
+      "loss": 0.025,
+      "price": null,
+      "mass": 0.016
+    },
+    "external": false,
+    "radius": 43.0,
+    "stack": 10,
+    "slots": 18,
+    "poles": 20,
+    "gap": 0.55,
+    "turns": 22,
+    "strands": 5,
+    "awg": 24,
+    "delta": false,
+    "wall": 2.5,
+    "sun": 18,
+    "planet": 39,
+    "planets": 3,
+    "module_mm": 0.8,
+    "face": 8.0,
+    "backlash": 0.12,
+    "lobes": 6,
+    "eccentric": 1.45,
+    "pin_circle": 80.0,
+    "disc": 9.0,
+    "relief": 0.08,
+    "large_bearing": false
+  },
+  "locks": {
+    "family": false,
+    "motor": false,
+    "winding": false,
+    "reducer": false,
+    "bearing": false,
+    "board": false
+  },
+  "catalog": {
+    "revision": "2026-12-24.1",
+    "observed": "2026-12-24",
+    "currency": "USD",
+    "basis": "One build. Listings are snapshots, not stock guarantees. Wire by meter. Estimated prices are editable planning allowances.",
+    "items": [
+      {
+        "id": "n1",
+        "name": "moteus-n1",
+        "supplier": "mjbots",
+        "fit": "46 × 46 × 8 mm · 10–54 V · magnetic encoder",
+        "url": "https://mjbots.com/products/moteus-n1",
+        "price": 149.0,
+        "basis": "listed",
+        "mesh": "n1"
+      },
+      {
+        "id": "r4",
+        "name": "moteus r4.11",
+        "supplier": "mjbots",
+        "fit": "46 × 53 mm · 10–44 V · 10 mm height assumed",
+        "url": "https://mjbots.com/products/moteus-r4-11",
+        "price": 94.0,
+        "basis": "listed",
+        "mesh": "r4"
+      },
+      {
+        "id": "sense",
+        "name": "mdd060a025c35sh",
+        "supplier": "mjbots",
+        "fit": "Ø6 × 2.5 mm · N35SH, diametric",
+        "url": "https://mjbots.com/products/diametric-disc-magnet",
+        "price": 2.0,
+        "basis": "listed",
+        "mesh": "sense"
+      },
+      {
+        "id": "m10",
+        "name": "Q-10-10-02-N",
+        "supplier": "supermagnete",
+        "fit": "10 × 10 × 2 mm · N45 ±0.1 mm",
+        "url": "https://www.supermagnete.de/eng/data_sheet_Q-10-10-02-N.pdf",
+        "price": 0.85,
+        "basis": "estimate",
+        "mesh": "m10"
+      },
+      {
+        "id": "m20",
+        "name": "Q-20-10-02-N",
+        "supplier": "supermagnete",
+        "fit": "20 × 10 × 2 mm · N45 ±0.1 mm",
+        "url": "https://www.supermagnete.de/eng/data_sheet_Q-20-10-02-N.pdf",
+        "price": 1.15,
+        "basis": "estimate",
+        "mesh": "m20"
+      },
+      {
+        "id": "688",
+        "name": "688-2RSEMQ",
+        "supplier": "Bearings Direct",
+        "fit": "8 × 16 × 5 mm · sealed steel",
+        "url": "https://bearingsdirect.com/688-2rsemq-mini-ball-bearing-8x16x5-sealed-mr688-2rs/",
+        "price": 4.99,
+        "basis": "listed",
+        "mesh": "688"
+      },
+      {
+        "id": "608",
+        "name": "608-2RS",
+        "supplier": "Bearings Direct",
+        "fit": "8 × 22 × 7 mm · sealed steel",
+        "url": "https://bearingsdirect.com/608-2rs-sealed-ball-bearing-8x22x7-mr608-2rs/",
+        "price": 1.06,
+        "basis": "listed",
+        "mesh": "608"
+      },
+      {
+        "id": "6002",
+        "name": "6002-2RS",
+        "supplier": "Bearings Direct",
+        "fit": "15 × 32 × 9 mm · sealed steel",
+        "url": "https://bearingsdirect.com/6002-2rs-ball-bearing-15x32x9-sealed-6002-2nsl/",
+        "price": 4.88,
+        "basis": "listed",
+        "mesh": "6002"
+      },
+      {
+        "id": "6805",
+        "name": "SS6805-2RS",
+        "supplier": "Bearings Direct",
+        "fit": "25 × 37 × 7 mm · stainless, sealed",
+        "url": "https://bearingsdirect.com/ss6805-2rs-stainless-steel-ball-bearing-25x37x7mm-sealed/",
+        "price": 12.99,
+        "basis": "listed",
+        "mesh": "6805"
+      },
+      {
+        "id": "6806",
+        "name": "6806 open",
+        "supplier": "Bearings Direct",
+        "fit": "30 × 42 × 7 mm · steel, open",
+        "url": "https://bearingsdirect.com/6806-ball-bearing-30x42x7-open/",
+        "price": 14.74,
+        "basis": "listed",
+        "mesh": "6806"
+      },
+      {
+        "id": "sun20",
+        "name": "SSA1-20",
+        "supplier": "KHK",
+        "fit": "S45C, 20 teeth · m1 · 20° · 8H7 × 10 mm",
+        "url": "https://khkgears.net/pdf/ssa.pdf",
+        "price": 14.0,
+        "basis": "estimate",
+        "mesh": "sun20"
+      },
+      {
+        "id": "d8",
+        "name": "HDP-8-12-A1",
+        "supplier": "Accu",
+        "fit": "DIN 7 · Ø8 × 12 mm · stainless",
+        "url": "https://www.accu.co.uk/dowel-pins/72706-HDP-8-12-A1",
+        "price": 1.95,
+        "basis": "estimate",
+        "mesh": "d8"
+      },
+      {
+        "id": "d4",
+        "name": "HDP-4-16-A4",
+        "supplier": "Accu",
+        "fit": "DIN 7 · Ø4 m6 × 16 mm · A4",
+        "url": "https://www.accu.co.uk/dowel-pins/72842-HDP-4-16-A4",
+        "price": 1.5,
+        "basis": "estimate",
+        "mesh": "d4"
+      },
+      {
+        "id": "m3",
+        "name": "SSCF-M3-8-A2",
+        "supplier": "Accu",
+        "fit": "M3 × 8 mm · ISO 4762 · A2",
+        "url": "https://www.accu.co.uk/metric-cap-head-screws/3818-SSCF-M3-8-A2",
+        "price": 0.22,
+        "basis": "estimate",
+        "mesh": "m3"
+      },
+      {
+        "id": "spacer",
+        "name": "HHTPS-M3-5-5-8-S-Z",
+        "supplier": "Accu",
+        "fit": "M3 female · 5.5 AF × 8 mm · steel",
+        "url": "https://www.accu.co.uk/threaded-standoffs/464773-HHTPS-M3-5-5-8-S-Z",
+        "price": 1.6,
+        "basis": "estimate",
+        "mesh": "spacer"
+      },
+      {
+        "id": "clip",
+        "name": "HEC-25-A2",
+        "supplier": "Accu",
+        "fit": "25 mm · DIN 471 · 1.4122 stainless",
+        "url": "https://www.accu.co.uk/external-circlips/73244-HEC-25-A2",
+        "price": 1.4,
+        "basis": "estimate",
+        "mesh": "clip"
+      },
+      {
+        "id": "w20",
+        "name": "20 AWG winding wire",
+        "supplier": "Remington Industries",
+        "fit": "Enamelled copper · per metre used",
+        "url": "https://www.remingtonindustries.com/magnet-wire/magnet-wire-20-awg-enameled-copper-9-spool-sizes/",
+        "price": 0.28,
+        "basis": "estimate",
+        "mesh": null
+      },
+      {
+        "id": "w22",
+        "name": "22 AWG winding wire",
+        "supplier": "Remington Industries",
+        "fit": "Enamelled copper · per metre used",
+        "url": "https://www.remingtonindustries.com/magnet-wire/magnet-wire-22-awg-enameled-copper-9-spool-sizes/",
+        "price": 0.21,
+        "basis": "estimate",
+        "mesh": null
+      },
+      {
+        "id": "w24",
+        "name": "24 AWG winding wire",
+        "supplier": "Remington Industries",
+        "fit": "Enamelled copper · per metre used",
+        "url": "https://www.remingtonindustries.com/magnet-wire/magnet-wire-24-awg-enameled-copper-9-spool-sizes/",
+        "price": 0.15,
+        "basis": "estimate",
+        "mesh": null
+      }
+    ]
+  }
+}

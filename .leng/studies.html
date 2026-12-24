@@ -1,0 +1,46 @@
+<!doctype html><meta charset="utf-8"><style>
+@font-face{font-family:plex;src:url(../assets/fonts/PlexSans.ttf)}
+@font-face{font-family:strong;src:url(../assets/fonts/PlexStrong.ttf)}
+@font-face{font-family:digits;src:url(../assets/fonts/Oxanium.ttf)}
+@font-face{font-family:mono;src:url(../assets/fonts/PlexMono.ttf)}
+body{margin:0;background:#c5c6c3}canvas{display:block}
+</style><canvas width=1440 height=530></canvas>
+<script>
+const c=document.querySelector('canvas').getContext('2d'),T=Math.PI*2
+function box(x,y,w,h,r,f,s){c.fillStyle=f;c.beginPath();c.roundRect(x,y,w,h,r);c.fill();if(s){c.strokeStyle=s;c.lineWidth=1;c.stroke()}}
+function dot(x,y,r,f){c.fillStyle=f;c.beginPath();c.arc(x,y,r,0,T);c.fill()}
+function label(t,x,y,font,col){c.fillStyle=col;c.font=font;c.fillText(t,x,y)}
+function metal(a,b,d){let g=c.createLinearGradient(-d,-d,d,d);[a,b,a,b].forEach((v,i)=>g.addColorStop(i/3,v));return g}
+function cog(x,y,r,z,angle){c.save();c.translate(x,y);c.rotate(angle);c.beginPath()
+ for(let i=0;i<z;i++)for(let [f,u] of [[0,-2],[.16,-2],[.34,1.7],[.68,1.7],[.86,-2]]){let a=(i+f)*T/z;c.lineTo((r+u)*Math.cos(a),(r+u)*Math.sin(a))}
+ c.closePath();c.fillStyle=metal('#f2f1eb','#73777a',r);c.fill();dot(0,0,r*.79,'#45484a');dot(0,0,r*.74,metal('#6a6c6f','#cacbd0',r));dot(0,0,r*.41,'#1d1f23');dot(0,0,r*.31,metal('#e4e6e5','#828589',r));dot(0,0,r*.16,'#303235');c.restore()}
+function mechanism(x,y,r){c.save();c.translate(x,y);c.scale(r/100,r/100);c.shadowColor='#15161984';c.shadowBlur=15;c.shadowOffsetY=10;dot(0,0,100,'#191a1d');c.shadowColor='transparent';dot(0,0,99,metal('#505353','#ced2d1',90));dot(0,0,96,'#242628');dot(0,0,82,metal('#ebefef','#656669',90));dot(0,0,78,'#171a1a')
+ for(let i=0;i<90;i++){c.rotate(T/90);box(-1,76,2.6,4,0,'#c5c6c5')}
+ for(let i=0;i<12;i++){c.rotate(T/12);dot(89,0,4,'#101214');dot(89,0,3.3,'#737579');dot(89,0,2,'#171a1c')}
+ for(let i=0;i<3;i++){let a=T*i/3-T/4;cog(Math.cos(a)*46.8,Math.sin(a)*46.8,31.2,36,a)}cog(0,0,15.6,18,.14);dot(0,-89,3,'#ff4d19');c.restore()}
+const deck='#f4f4ef',ink='#232426',orange='#fc5424',cold='#bcc9c7';
+function study(i,title,sub){c.save();c.translate(18+i*476,50);label(title,1,-16,'19px strong',ink);let dark=i==1,F=dark?deck:ink,B=dark?ink:deck
+box(0,0,452,405,19,'#747677');box(0,0,452,401,19,B,'white');label('steps',16,27,'21px strong',F);label('PLANETARY    /   06 : 01',220,25,'11px mono',F);dot(428,21,5,orange)
+if(i==0){
+ box(13,42,280,292,13,'#dedfdc','#abaeaf');box(304,42,135,292,13,'#262829')
+ label('01   /   DRIVE',27,62,'10px mono',ink);mechanism(153,188,107)
+ label('SHAFT POWER',319,66,'11px mono',cold);label('314',317,113,'46px digits',deck);label('W',401,112,'18px mono',orange)
+ for(let [idx,t] of ['30  N·m  PEAK','10  N·m  CONT','300 rpm','100 mm  DIA','45  mm  DEPTH'].entries()){label(t,318,150+idx*29,'12px mono',deck);box(317,158+idx*29,107,1,0,'#54575a')}
+ box(315,291,113,30,8,orange);label('Formulate',335,311,'14px strong',ink)
+ box(13,345,426,44,10,'#343537');for(let k=0;k<3;k++){box(15+k*94,347,92,39,8,k==1?'#222425':deck);label(['Build','Internal','Explode'][k],31+k*94,372,'14px strong',k==1?deck:ink)}
+ box(297,347,140,39,8,orange);label('Run simulation',318,372,'14px strong',ink)
+} else if(i==1){
+ box(14,43,424,278,14,'#131416');mechanism(222,186,104)
+ for(let k=0;k<120;k++){let a=k*T/120;dot(222+126*Math.cos(a),186+126*Math.sin(a),k%10?0.85:2,k<=20?orange:'#899092')}
+ label('314 W',27,72,'24px digits',deck);label('10 N·m',350,275,'15px mono',cold);label('300 rpm',350,297,'15px mono',deck)
+ box(16,335,420,50,18,'#4a4d51');label('PEAK 30    Ø 100    T 45',30,365,'13px mono',deck);dot(257,359,24,'#101212');dot(257,359,21,'#878988');dot(257,343,3,deck);box(294,340,136,40,14,orange);label('Run simulation',310,365,'14px strong',ink)
+} else {
+ box(12,41,428,57,8,'#cbd6d5');label('30 peak   10 cont   300 rpm     Ø100 × 45',28,75,'15px mono',ink)
+ box(13,107,210,226,11,'#dedfdc');mechanism(119,223,92);box(231,107,209,226,11,'#293238')
+ label('OUTPUT   /   W',247,132,'11px mono',cold);label('314',247,180,'44px digits',deck)
+ for(let k=0;k<=36;k++){let h=(k*2.8);box(248+k*4.7,310-h,2,h,0,k===30?orange:'#9cbbbe')}
+ box(15,342,420,44,10,ink);label('Assembly     /     Power',27,370,'13px mono',deck);box(302,345,130,38,8,orange);label('Run simulation',319,370,'14px strong',ink)
+}
+label(sub,2,433,'14px plex',ink);c.restore()}
+Promise.all([document.fonts.load('14px plex'),document.fonts.load('14px strong'),document.fonts.load('14px digits'),document.fonts.load('14px mono')]).then(()=>{study(0,'A    /    Instrument deck','Paired controls, open gear train and a separate readout.');study(1,'B    /    Index ring','The angle scale stays fixed while the carrier rotates.');study(2,'C    /    Split bench','Geometry and shaft power at constant torque share a plane.')})
+</script>

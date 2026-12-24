@@ -1,0 +1,2 @@
+units("mm")
+Body = revolve([(0,-6),(3.79,-6),(4,-5.66),(4,5.78),(3.82,6),(0,6)],segs=48) | smooth(45) | mat("Satin",color=(0.5843137255,0.6078431373,0.6196078431),metallic=0.79,roughness=0.34,transmission=0)

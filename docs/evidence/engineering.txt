@@ -1,0 +1,88 @@
+Planetary  Ø110.00 × 78.48 mm · 1.610 kg · 390.00–604.82 USD
+  Six input turns → +1.000 output turns
+  Sun / planet · 0.05692 mm at 18.16°
+  Planet / ring · 0.05515 mm at 3.20°
+    1.00 × moteus-n1 · 149.00 USD/unit · Listed
+    1.00 × mdd060a025c35sh · 2.00 USD/unit · Listed
+    2.00 × 688-2RSEMQ · 4.99 USD/unit · Listed
+    1.00 × SS6805-2RS · 12.99 USD/unit · Listed
+    1.00 × HEC-25-A2 · 1.40 USD/unit · Allow.
+    20.00 × Q-20-10-02-N · 1.15 USD/unit · Allow.
+    31.47 × 22 AWG winding wire · 0.21 USD/unit · Allow.
+    16.00 × SSCF-M3-8-A2 · 0.22 USD/unit · Allow.
+    4.00 × HHTPS-M3-5-5-8-S-Z · 1.60 USD/unit · Allow.
+    3.00 × HDP-8-12-A1 · 1.95 USD/unit · Allow.
+    3.00 × 608-2RS · 1.06 USD/unit · Listed
+    1.00 × Shell & covers · 50.70 USD/unit · Make
+    1.00 × Stepped shaft · 12.00 USD/unit · Make
+    1.00 × Output carrier · 24.00 USD/unit · Make
+    1.00 × Lamination stack · 45.98 USD/unit · Make
+    1.00 × Rotor bell · 27.66 USD/unit · Make
+    1.00 × Custom sun · 18.00 USD/unit · Make
+    3.00 × Planet gears · 9.00 USD/unit · Make
+    1.00 × Internal gear · 36.00 USD/unit · Make
+    1.00 × Coil labor · 12.15 USD/unit · Make
+    1.00 × Assembly · 15.00 USD/unit · Make
+    1.00 × Consumables · 5.00 USD/unit · Make
+  dt 0.1 s · settled 11013.0 s · T winding 54.209 °C · cont 3.000 N·m · limit 6.105 N·m · efficiency 82.310% · peak 9.000 N·m · motion 180.000 rpm · thermal residual 6.876e-10 J · mechanical residual 5.969e-13 J · in range
+  7.79 ms · motion input 99.23492 J · load 74.27028 J · heat 19.89387 J · stored 5.13059 J · residual -0.05983 J
+  dt 0.05 s · settled 11013.1 s · T winding 54.209 °C · cont 3.000 N·m · limit 6.105 N·m · efficiency 82.310% · peak 9.000 N·m · motion 180.000 rpm · thermal residual 1.091e-10 J · mechanical residual 1.215e-12 J · in range
+  13.18 ms · motion input 99.26493 J · load 74.26896 J · heat 19.89522 J · stored 5.13059 J · residual -0.02983 J
+  baseline: Kt 0.1869 N·m/A · R 0.0617 Ω · capacity 6.105 N·m · case 48.953 °C · in range
+  supply: Kt 0.1869 N·m/A · R 0.0617 Ω · capacity 0.000 N·m · case 25.000 °C · Continuous · Bus voltage (3.00 N·m short at 180 rpm) · Warm peak unproven
+  cooling: Kt 0.1869 N·m/A · R 0.0617 Ω · capacity 6.279 N·m · case 37.401 °C · in range
+  turns: Kt 0.2429 N·m/A · R 0.0811 Ω · capacity 7.363 N·m · case 47.870 °C · in range
+Cycloidal  Ø104.00 × 79.48 mm · 1.537 kg · 397.30–613.13 USD
+  Six input turns → -1.000 output turns
+  Disc / roller · 0.07937 mm at 1799.30°
+  Output pin / disc · 0.08000 mm at 101.25°
+    1.00 × moteus-n1 · 149.00 USD/unit · Listed
+    1.00 × mdd060a025c35sh · 2.00 USD/unit · Listed
+    2.00 × 688-2RSEMQ · 4.99 USD/unit · Listed
+    1.00 × SS6805-2RS · 12.99 USD/unit · Listed
+    1.00 × HEC-25-A2 · 1.40 USD/unit · Allow.
+    20.00 × Q-20-10-02-N · 1.15 USD/unit · Allow.
+    31.47 × 22 AWG winding wire · 0.21 USD/unit · Allow.
+    16.00 × SSCF-M3-8-A2 · 0.22 USD/unit · Allow.
+    4.00 × HHTPS-M3-5-5-8-S-Z · 1.60 USD/unit · Allow.
+    6.00 × HDP-8-12-A1 · 1.95 USD/unit · Allow.
+    1.00 × 6002-2RS · 4.88 USD/unit · Listed
+    7.00 × HDP-4-16-A4 · 1.50 USD/unit · Allow.
+    1.00 × Shell & covers · 49.85 USD/unit · Make
+    1.00 × Stepped shaft · 12.00 USD/unit · Make
+    1.00 × Output carrier · 24.00 USD/unit · Make
+    1.00 × Lamination stack · 45.98 USD/unit · Make
+    1.00 × Rotor bell · 27.66 USD/unit · Make
+    1.00 × Eccentric sleeve · 18.00 USD/unit · Make
+    1.00 × Pin support · 19.00 USD/unit · Make
+    1.00 × Cycloidal disc · 34.60 USD/unit · Make
+    1.00 × Coil labor · 12.15 USD/unit · Make
+    1.00 × Assembly · 15.00 USD/unit · Make
+    1.00 × Consumables · 5.00 USD/unit · Make
+  dt 0.1 s · settled 12485.9 s · T winding 78.455 °C · cont 3.000 N·m · limit 3.627 N·m · efficiency 71.793% · peak 9.000 N·m · motion 180.000 rpm · thermal residual 6.330e-10 J · mechanical residual 6.004e-13 J · in range
+  6.18 ms · motion input 114.36456 J · load 74.27074 J · heat 35.03739 J · stored 5.11618 J · residual -0.05976 J
+  dt 0.05 s · settled 12486.0 s · T winding 78.455 °C · cont 3.000 N·m · limit 3.627 N·m · efficiency 71.793% · peak 9.000 N·m · motion 180.000 rpm · thermal residual 1.102e-9 J · mechanical residual 1.243e-12 J · in range
+  11.68 ms · motion input 114.39787 J · load 74.26942 J · heat 35.04207 J · stored 5.11618 J · residual -0.02980 J
+  baseline: Kt 0.1869 N·m/A · R 0.0617 Ω · capacity 3.627 N·m · case 72.019 °C · in range
+  supply: Kt 0.1869 N·m/A · R 0.0617 Ω · capacity 0.000 N·m · case 25.000 °C · Continuous · Bus voltage (3.00 N·m short at 180 rpm) · Warm peak unproven
+  cooling: Kt 0.1869 N·m/A · R 0.0617 Ω · capacity 5.467 N·m · case 49.198 °C · in range
+  turns: Kt 0.2429 N·m/A · R 0.0811 Ω · capacity 3.844 N·m · case 70.235 °C · in range
+Search · 15122 trials · 1211 screen passes · first screen 0 ms · first detailed match 50 ms · 78 ms total
+  Planetary 109.55 mm 70.23 mm · 4.91 N·m/kg · 84.48% · USD 499.35 · in range
+  Planetary 110.24 mm 84.09 mm · 4.11 N·m/kg · 86.21% · USD 511.66 · in range
+  Planetary 90.40 mm 77.04 mm · 3.26 N·m/kg · 76.41% · USD 475.72 · in range
+  Cycloidal 108.00 mm 83.41 mm · 2.89 N·m/kg · 73.09% · USD 500.30 · in range
+  Cycloidal 108.00 mm 83.41 mm · 2.48 N·m/kg · 74.87% · USD 513.23 · in range
+  Cycloidal 108.00 mm 79.16 mm · 2.30 N·m/kg · 68.07% · USD 489.99 · in range
+Winner matches the saved native recommendation.
+  Locked motor miss · Diameter +51.60 mm
+  Locked motor miss · Diameter +51.60 mm
+Locked radius retained after restoring the diameter limit.
+Bearing · 6805 to 6806 · bore 25 → 30 mm · mass +0.0050 kg · midpoint +0.20 USD · 22 → 21 lines
+Sun · SSA1-20 · 14.00 USD · capacity 1.626 N·m · Continuous · Stock sun endurance (1.37 N·m short at 180 rpm) · Warm peak unproven
+Sun · Custom sun · 18.00 USD · capacity 5.510 N·m · in range
+Custom board · width 51.0 mm · 1 unknown price · process ±0.08 mm · 4 notes · conflicts []
+Custom board · width 51.0 mm · 1 unknown price · process ±0.01 mm · 2 notes · conflicts []
+Oversize board · ["Board or connector exceeds housing ID"]
+300 W supply · target 314.15927 W · shaft 251.1241 W at ambient · Diameter +10.00 mm · Thickness +32.85 mm · Continuous · Supply power (6.07 N·m short at 300 rpm) · Warm peak unproven
+Both evaluators honor cancellation.

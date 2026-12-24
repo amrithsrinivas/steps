@@ -1,0 +1,2 @@
+units("mm")
+Body = revolve([(0,-1.25),(2.79,-1.25),(3,-0.91),(3,1.03),(2.82,1.25),(0,1.25)],segs=48) | smooth(45) | mat("Nickel",color=(0.8235294118,0.831372549,0.831372549),metallic=0.85,roughness=0.25,transmission=0)

@@ -1,0 +1,49 @@
+{
+  "ok": true,
+  "boolean_approximate": false,
+  "elapsed_ms": 3.4501660000000003,
+  "parts": {
+    "Clip": {
+      "verts": 688,
+      "edges": 1032,
+      "faces": 346,
+      "tris": 1372,
+      "euler": 2,
+      "genus": 0,
+      "watertight": true,
+      "consistent_winding": true,
+      "non_manifold_edges": 0,
+      "non_manifold_verts": 0,
+      "boundary_edges": 0,
+      "degenerate_faces": 0,
+      "nan_verts": 0,
+      "components": 1,
+      "signed_volume": 180.96798980039136,
+      "volume": 180.96798980039136,
+      "surface_area": 496.69495454385645,
+      "bbox_min": [
+        -14.247829656,
+        -14.247829656,
+        -0.6
+      ],
+      "bbox_max": [
+        14.0745588535,
+        14.247829656,
+        0.6
+      ],
+      "size": [
+        28.3223885095,
+        28.495659312,
+        1.2
+      ],
+      "tags": {
+        "bottom": 1,
+        "side": 344,
+        "top": 1
+      }
+    }
+  },
+  "diff": "+Clip (vol=180.968)",
+  "warnings": [],
+  "text": "OK [3.45ms] parts=1 unit=mm\n- Clip: V=688 F=346 WT=ok NM=0 B=0 g=0 vol=180.968 bbox=[-14.25,-14.25,-0.60]..[14.07,14.25,0.60] size=[28.32,28.50,1.20]\n  tags: bottom(1) side(344) top(1)\ndiff: +Clip (vol=180.968)"
+}

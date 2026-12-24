@@ -1,0 +1,14 @@
+[package]
+name = "steps"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+steps-core = { path = "../steps-core" }
+bevy = { version = "=0.20.1", default-features = false, features = ["3d","png","multi_threaded"] }
+bevy_egui = { version = "0.43.1", default-features = false, features = ["render","default_fonts","manage_clipboard","open_url"] }
+earcutr = "0.5"
+gltf = { version = "1.4", default-features = false, features = ["utils","names"] }
+rfd = "0.18"
+serde_json.workspace = true

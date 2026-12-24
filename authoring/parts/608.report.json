@@ -1,0 +1,232 @@
+{
+  "ok": true,
+  "boolean_approximate": false,
+  "elapsed_ms": 4.447583,
+  "parts": {
+    "DustShield0": {
+      "verts": 576,
+      "edges": 1152,
+      "faces": 576,
+      "tris": 1152,
+      "euler": 0,
+      "genus": 1,
+      "watertight": true,
+      "consistent_winding": true,
+      "non_manifold_edges": 0,
+      "non_manifold_verts": 0,
+      "boundary_edges": 0,
+      "degenerate_faces": 0,
+      "nan_verts": 0,
+      "components": 1,
+      "signed_volume": 67.12611545269822,
+      "volume": 67.12611545269822,
+      "surface_area": 353.9419611761806,
+      "bbox_min": [
+        -9.208,
+        -9.208,
+        -3.36
+      ],
+      "bbox_max": [
+        9.208,
+        9.208,
+        -2.94
+      ],
+      "size": [
+        18.416,
+        18.416,
+        0.41999999999999993
+      ],
+      "tags": {
+        "profile": 576
+      }
+    },
+    "DustShield1": {
+      "verts": 576,
+      "edges": 1152,
+      "faces": 576,
+      "tris": 1152,
+      "euler": 0,
+      "genus": 1,
+      "watertight": true,
+      "consistent_winding": true,
+      "non_manifold_edges": 0,
+      "non_manifold_verts": 0,
+      "boundary_edges": 0,
+      "degenerate_faces": 0,
+      "nan_verts": 0,
+      "components": 1,
+      "signed_volume": 67.12611545269822,
+      "volume": 67.12611545269822,
+      "surface_area": 353.9419611761806,
+      "bbox_min": [
+        -9.208,
+        -9.208,
+        2.94
+      ],
+      "bbox_max": [
+        9.208,
+        9.208,
+        3.36
+      ],
+      "size": [
+        18.416,
+        18.416,
+        0.41999999999999993
+      ],
+      "tags": {
+        "profile": 576
+      }
+    },
+    "InnerRace": {
+      "verts": 576,
+      "edges": 1152,
+      "faces": 576,
+      "tris": 1152,
+      "euler": 0,
+      "genus": 1,
+      "watertight": true,
+      "consistent_winding": true,
+      "non_manifold_edges": 0,
+      "non_manifold_verts": 0,
+      "boundary_edges": 0,
+      "degenerate_faces": 0,
+      "nan_verts": 0,
+      "components": 1,
+      "signed_volume": 383.4040171833805,
+      "volume": 383.4040171833805,
+      "surface_area": 527.6865562031747,
+      "bbox_min": [
+        -5.792,
+        -5.792,
+        -3.5
+      ],
+      "bbox_max": [
+        5.792,
+        5.792,
+        3.5
+      ],
+      "size": [
+        11.584,
+        11.584,
+        7.0
+      ],
+      "tags": {
+        "profile": 576
+      }
+    },
+    "OuterRace": {
+      "verts": 576,
+      "edges": 1152,
+      "faces": 576,
+      "tris": 1152,
+      "euler": 0,
+      "genus": 1,
+      "watertight": true,
+      "consistent_winding": true,
+      "non_manifold_edges": 0,
+      "non_manifold_verts": 0,
+      "boundary_edges": 0,
+      "degenerate_faces": 0,
+      "nan_verts": 0,
+      "components": 1,
+      "signed_volume": 791.240643304961,
+      "volume": 791.240643304961,
+      "surface_area": 1089.0001968702811,
+      "bbox_min": [
+        -11.0,
+        -11.0,
+        -3.5
+      ],
+      "bbox_max": [
+        11.0,
+        11.0,
+        3.5
+      ],
+      "size": [
+        22.0,
+        22.0,
+        7.0
+      ],
+      "tags": {
+        "profile": 576
+      }
+    },
+    "SealLip0": {
+      "verts": 576,
+      "edges": 1152,
+      "faces": 576,
+      "tris": 1152,
+      "euler": 0,
+      "genus": 1,
+      "watertight": true,
+      "consistent_winding": true,
+      "non_manifold_edges": 0,
+      "non_manifold_verts": 0,
+      "boundary_edges": 0,
+      "degenerate_faces": 0,
+      "nan_verts": 0,
+      "components": 1,
+      "signed_volume": 1.2433958993514247,
+      "volume": 1.2433958993514247,
+      "surface_area": 29.780852648019344,
+      "bbox_min": [
+        -6.352,
+        -6.352,
+        -3.451
+      ],
+      "bbox_max": [
+        6.352,
+        6.352,
+        -3.3409999999999997
+      ],
+      "size": [
+        12.704,
+        12.704,
+        0.11000000000000032
+      ],
+      "tags": {
+        "profile": 576
+      }
+    },
+    "SealLip1": {
+      "verts": 576,
+      "edges": 1152,
+      "faces": 576,
+      "tris": 1152,
+      "euler": 0,
+      "genus": 1,
+      "watertight": true,
+      "consistent_winding": true,
+      "non_manifold_edges": 0,
+      "non_manifold_verts": 0,
+      "boundary_edges": 0,
+      "degenerate_faces": 0,
+      "nan_verts": 0,
+      "components": 1,
+      "signed_volume": 1.2433958993514247,
+      "volume": 1.2433958993514247,
+      "surface_area": 29.780852648019344,
+      "bbox_min": [
+        -6.352,
+        -6.352,
+        3.3409999999999997
+      ],
+      "bbox_max": [
+        6.352,
+        6.352,
+        3.451
+      ],
+      "size": [
+        12.704,
+        12.704,
+        0.11000000000000032
+      ],
+      "tags": {
+        "profile": 576
+      }
+    }
+  },
+  "diff": "+DustShield0 (vol=67.126); +DustShield1 (vol=67.126); +InnerRace (vol=383.404); +OuterRace (vol=791.241); +SealLip0 (vol=1.243); +SealLip1 (vol=1.243)",
+  "warnings": [],
+  "text": "OK [4.45ms] parts=6 unit=mm\n- DustShield0: V=576 F=576 WT=ok NM=0 B=0 g=1 vol=67.126 bbox=[-9.21,-9.21,-3.36]..[9.21,9.21,-2.94] size=[18.42,18.42,0.42]\n  tags: profile(576)\n- DustShield1: V=576 F=576 WT=ok NM=0 B=0 g=1 vol=67.126 bbox=[-9.21,-9.21,2.94]..[9.21,9.21,3.36] size=[18.42,18.42,0.42]\n  tags: profile(576)\n- InnerRace: V=576 F=576 WT=ok NM=0 B=0 g=1 vol=383.404 bbox=[-5.79,-5.79,-3.50]..[5.79,5.79,3.50] size=[11.58,11.58,7.00]\n  tags: profile(576)\n- OuterRace: V=576 F=576 WT=ok NM=0 B=0 g=1 vol=791.241 bbox=[-11.00,-11.00,-3.50]..[11.00,11.00,3.50] size=[22.00,22.00,7.00]\n  tags: profile(576)\n- SealLip0: V=576 F=576 WT=ok NM=0 B=0 g=1 vol=1.243 bbox=[-6.35,-6.35,-3.45]..[6.35,6.35,-3.34] size=[12.70,12.70,0.11]\n  tags: profile(576)\n- SealLip1: V=576 F=576 WT=ok NM=0 B=0 g=1 vol=1.243 bbox=[-6.35,-6.35,3.34]..[6.35,6.35,3.45] size=[12.70,12.70,0.11]\n  tags: profile(576)\ndiff: +DustShield0 (vol=67.126); +DustShield1 (vol=67.126); +InnerRace (vol=383.404); +OuterRace (vol=791.241); +SealLip0 (vol=1.243); +SealLip1 (vol=1.243)"
+}

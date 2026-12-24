@@ -1,0 +1,54 @@
+{
+  "ok": true,
+  "boolean_approximate": false,
+  "elapsed_ms": 0.754583,
+  "parts": {
+    "Magnet": {
+      "verts": 120,
+      "edges": 300,
+      "faces": 182,
+      "tris": 236,
+      "euler": 2,
+      "genus": 0,
+      "watertight": true,
+      "consistent_winding": true,
+      "non_manifold_edges": 0,
+      "non_manifold_verts": 0,
+      "boundary_edges": 0,
+      "degenerate_faces": 0,
+      "nan_verts": 0,
+      "components": 1,
+      "signed_volume": 199.89917913897463,
+      "volume": 199.89917913897463,
+      "surface_area": 277.28380635353926,
+      "bbox_min": [
+        -1.0,
+        -5.0,
+        -5.0
+      ],
+      "bbox_max": [
+        1.0,
+        5.0,
+        5.0
+      ],
+      "size": [
+        2.0,
+        10.0,
+        10.0
+      ],
+      "tags": {
+        "back": 1,
+        "bevel": 48,
+        "bevel_corner": 128,
+        "bottom": 1,
+        "front": 1,
+        "left": 1,
+        "right": 1,
+        "top": 1
+      }
+    }
+  },
+  "diff": "+Magnet (vol=199.899)",
+  "warnings": [],
+  "text": "OK [0.75ms] parts=1 unit=mm\n- Magnet: V=120 F=182 WT=ok NM=0 B=0 g=0 vol=199.899 bbox=[-1.00,-5.00,-5.00]..[1.00,5.00,5.00] size=[2.00,10.00,10.00]\n  tags: back(1) bevel(48) bevel_corner(128) bottom(1) front(1) left(1) right(1) top(1)\ndiff: +Magnet (vol=199.899)"
+}

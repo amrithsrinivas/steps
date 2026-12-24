@@ -1,0 +1,50 @@
+{
+  "ok": true,
+  "boolean_approximate": false,
+  "elapsed_ms": 2.538792,
+  "parts": {
+    "Pinion": {
+      "verts": 672,
+      "edges": 1680,
+      "faces": 1008,
+      "tris": 1344,
+      "euler": 0,
+      "genus": 1,
+      "watertight": true,
+      "consistent_winding": true,
+      "non_manifold_edges": 0,
+      "non_manifold_verts": 0,
+      "boundary_edges": 0,
+      "degenerate_faces": 0,
+      "nan_verts": 0,
+      "components": 1,
+      "signed_volume": 2530.528336579533,
+      "volume": 2530.528336579533,
+      "surface_area": 2070.257661606111,
+      "bbox_min": [
+        -10.9955061011,
+        -10.9955061011,
+        -5.0
+      ],
+      "bbox_max": [
+        10.9955061011,
+        10.9955061011,
+        5.0
+      ],
+      "size": [
+        21.9910122022,
+        21.9910122022,
+        10.0
+      ],
+      "tags": {
+        "bottom": 336,
+        "hole": 56,
+        "side": 280,
+        "top": 336
+      }
+    }
+  },
+  "diff": "+Pinion (vol=2530.528)",
+  "warnings": [],
+  "text": "OK [2.54ms] parts=1 unit=mm\n- Pinion: V=672 F=1008 WT=ok NM=0 B=0 g=1 vol=2530.528 bbox=[-11.00,-11.00,-5.00]..[11.00,11.00,5.00] size=[21.99,21.99,10.00]\n  tags: bottom(336) hole(56) side(280) top(336)\ndiff: +Pinion (vol=2530.528)"
+}

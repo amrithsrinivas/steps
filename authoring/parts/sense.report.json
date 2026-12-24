@@ -1,0 +1,48 @@
+{
+  "ok": true,
+  "boolean_approximate": false,
+  "elapsed_ms": 0.332375,
+  "parts": {
+    "Body": {
+      "verts": 194,
+      "edges": 432,
+      "faces": 240,
+      "tris": 384,
+      "euler": 2,
+      "genus": 0,
+      "watertight": true,
+      "consistent_winding": true,
+      "non_manifold_edges": 0,
+      "non_manifold_verts": 0,
+      "boundary_edges": 0,
+      "degenerate_faces": 0,
+      "nan_verts": 0,
+      "components": 1,
+      "signed_volume": 69.46407847399986,
+      "volume": 69.46407847399986,
+      "surface_area": 98.2874137674576,
+      "bbox_min": [
+        -3.0,
+        -3.0,
+        -1.25
+      ],
+      "bbox_max": [
+        3.0,
+        3.0,
+        1.25
+      ],
+      "size": [
+        6.0,
+        6.0,
+        2.5
+      ],
+      "tags": {
+        "cap": 96,
+        "profile": 144
+      }
+    }
+  },
+  "diff": "+Body (vol=69.464)",
+  "warnings": [],
+  "text": "OK [0.33ms] parts=1 unit=mm\n- Body: V=194 F=240 WT=ok NM=0 B=0 g=0 vol=69.464 bbox=[-3.00,-3.00,-1.25]..[3.00,3.00,1.25] size=[6.00,6.00,2.50]\n  tags: cap(96) profile(144)\ndiff: +Body (vol=69.464)"
+}

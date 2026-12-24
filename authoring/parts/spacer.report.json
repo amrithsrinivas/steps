@@ -1,0 +1,50 @@
+{
+  "ok": true,
+  "boolean_approximate": false,
+  "elapsed_ms": 0.322917,
+  "parts": {
+    "Hex": {
+      "verts": 76,
+      "edges": 190,
+      "faces": 114,
+      "tris": 152,
+      "euler": 0,
+      "genus": 1,
+      "watertight": true,
+      "consistent_winding": true,
+      "non_manifold_edges": 0,
+      "non_manifold_verts": 0,
+      "boundary_edges": 0,
+      "degenerate_faces": 0,
+      "nan_verts": 0,
+      "components": 1,
+      "signed_volume": 157.07544025555316,
+      "volume": 157.07544025555316,
+      "surface_area": 264.45725610946033,
+      "bbox_min": [
+        -3.1754264805,
+        -2.75,
+        -4.0
+      ],
+      "bbox_max": [
+        3.1754264805,
+        2.75,
+        4.0
+      ],
+      "size": [
+        6.350852961,
+        5.5,
+        8.0
+      ],
+      "tags": {
+        "bottom": 38,
+        "hole": 32,
+        "side": 6,
+        "top": 38
+      }
+    }
+  },
+  "diff": "+Hex (vol=157.075)",
+  "warnings": [],
+  "text": "OK [0.32ms] parts=1 unit=mm\n- Hex: V=76 F=114 WT=ok NM=0 B=0 g=1 vol=157.075 bbox=[-3.18,-2.75,-4.00]..[3.18,2.75,4.00] size=[6.35,5.50,8.00]\n  tags: bottom(38) hole(32) side(6) top(38)\ndiff: +Hex (vol=157.075)"
+}

@@ -1,0 +1,165 @@
+{
+  "ok": true,
+  "boolean_approximate": false,
+  "elapsed_ms": 1.395041,
+  "parts": {
+    "Socket": {
+      "verts": 108,
+      "edges": 270,
+      "faces": 162,
+      "tris": 216,
+      "euler": 0,
+      "genus": 1,
+      "watertight": true,
+      "consistent_winding": true,
+      "non_manifold_edges": 0,
+      "non_manifold_verts": 0,
+      "boundary_edges": 0,
+      "degenerate_faces": 0,
+      "nan_verts": 0,
+      "components": 1,
+      "signed_volume": 31.1153261959185,
+      "volume": 31.1153261959185,
+      "surface_area": 80.64719051112286,
+      "bbox_min": [
+        -2.75,
+        -2.75,
+        1.3
+      ],
+      "bbox_max": [
+        2.75,
+        2.75,
+        3.0
+      ],
+      "size": [
+        5.5,
+        5.5,
+        1.7
+      ],
+      "tags": {
+        "bottom": 54,
+        "hole": 6,
+        "side": 48,
+        "top": 54
+      }
+    },
+    "SocketFloor": {
+      "verts": 24,
+      "edges": 36,
+      "faces": 14,
+      "tris": 44,
+      "euler": 2,
+      "genus": 0,
+      "watertight": true,
+      "consistent_winding": true,
+      "non_manifold_edges": 0,
+      "non_manifold_verts": 0,
+      "boundary_edges": 0,
+      "degenerate_faces": 0,
+      "nan_verts": 0,
+      "components": 1,
+      "signed_volume": 0.1278960000000001,
+      "volume": 0.1278960000000001,
+      "surface_area": 12.970980386807845,
+      "bbox_min": [
+        -1.46,
+        -1.46,
+        1.3
+      ],
+      "bbox_max": [
+        1.46,
+        1.46,
+        1.32
+      ],
+      "size": [
+        2.92,
+        2.92,
+        0.020000000000000018
+      ],
+      "tags": {
+        "bottom": 1,
+        "side": 12,
+        "top": 1
+      }
+    },
+    "Thread": {
+      "verts": 770,
+      "edges": 1560,
+      "faces": 792,
+      "tris": 1536,
+      "euler": 2,
+      "genus": 0,
+      "watertight": true,
+      "consistent_winding": true,
+      "non_manifold_edges": 0,
+      "non_manifold_verts": 0,
+      "boundary_edges": 0,
+      "degenerate_faces": 0,
+      "nan_verts": 0,
+      "components": 1,
+      "signed_volume": 46.63895899033407,
+      "volume": 46.63895899033407,
+      "surface_area": 101.33870648571228,
+      "bbox_min": [
+        -1.48,
+        -1.48,
+        -8.0
+      ],
+      "bbox_max": [
+        1.48,
+        1.48,
+        0.0
+      ],
+      "size": [
+        2.96,
+        2.96,
+        8.0
+      ],
+      "tags": {
+        "cap": 48,
+        "profile": 744
+      }
+    },
+    "Underside": {
+      "verts": 146,
+      "edges": 336,
+      "faces": 192,
+      "tris": 288,
+      "euler": 2,
+      "genus": 0,
+      "watertight": true,
+      "consistent_winding": true,
+      "non_manifold_edges": 0,
+      "non_manifold_verts": 0,
+      "boundary_edges": 0,
+      "degenerate_faces": 0,
+      "nan_verts": 0,
+      "components": 1,
+      "signed_volume": 30.576290985992202,
+      "volume": 30.576290985992202,
+      "surface_area": 68.26355227340996,
+      "bbox_min": [
+        -2.75,
+        -2.75,
+        0.0
+      ],
+      "bbox_max": [
+        2.75,
+        2.75,
+        1.3
+      ],
+      "size": [
+        5.5,
+        5.5,
+        1.3
+      ],
+      "tags": {
+        "cap": 96,
+        "profile": 96
+      }
+    }
+  },
+  "diff": "+Socket (vol=31.115); +SocketFloor (vol=0.128); +Thread (vol=46.639); +Underside (vol=30.576)",
+  "warnings": [],
+  "text": "OK [1.40ms] parts=4 unit=mm\n- Socket: V=108 F=162 WT=ok NM=0 B=0 g=1 vol=31.115 bbox=[-2.75,-2.75,1.30]..[2.75,2.75,3.00] size=[5.50,5.50,1.70]\n  tags: bottom(54) hole(6) side(48) top(54)\n- SocketFloor: V=24 F=14 WT=ok NM=0 B=0 g=0 vol=0.128 bbox=[-1.46,-1.46,1.30]..[1.46,1.46,1.32] size=[2.92,2.92,0.02]\n  tags: bottom(1) side(12) top(1)\n- Thread: V=770 F=792 WT=ok NM=0 B=0 g=0 vol=46.639 bbox=[-1.48,-1.48,-8.00]..[1.48,1.48,0.00] size=[2.96,2.96,8.00]\n  tags: cap(48) profile(744)\n- Underside: V=146 F=192 WT=ok NM=0 B=0 g=0 vol=30.576 bbox=[-2.75,-2.75,0.00]..[2.75,2.75,1.30] size=[5.50,5.50,1.30]\n  tags: cap(96) profile(96)\ndiff: +Socket (vol=31.115); +SocketFloor (vol=0.128); +Thread (vol=46.639); +Underside (vol=30.576)"
+}

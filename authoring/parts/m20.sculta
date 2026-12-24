@@ -1,0 +1,2 @@
+units("mm")
+Magnet = box(2,10,20) | bevel(all,0.07,segs=4) | smooth(45) | mat("Nickel",color=(0.8235294118,0.831372549,0.831372549),metallic=0.85,roughness=0.25,transmission=0)
